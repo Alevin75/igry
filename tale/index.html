@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Сказка бабушки Агафьи</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    background: #101a3a; color: #fff; overflow: hidden; min-height: 100vh; min-height: 100dvh;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  #app { position: relative; height: 100vh; height: 100dvh; width: 100%; overflow: hidden; display: flex; flex-direction: column;
+         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+  /* ---------- обложка ---------- */
+  #cover { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           text-align: center; padding: 20px; background: radial-gradient(circle at 50% 28%, #31427f 0%, #1a2650 45%, #0d1533 100%); }
+  #cover.hidden { display: none; }
+  #cover .stars { position: absolute; inset: 0; pointer-events: none; }
+  #cover .stars i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; opacity: .8; animation: tw 2.4s ease-in-out infinite; }
+  @keyframes tw { 50% { opacity: .2; } }
+  #cover h1 { position: relative; margin: 0; font-size: clamp(28px, 6vw, 52px); font-weight: 900; letter-spacing: .5px;
+              color: #ffe48a; text-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 30px rgba(255,214,110,.45); }
+  #cover .sub { position: relative; margin-top: 8px; font-size: clamp(17px, 3.4vw, 26px); font-weight: 700; color: #d9e4ff; }
+  #cover .art { position: relative; margin: 10px 0 6px; width: min(64vw, 330px); height: min(38vh, 270px); }
+  #cover .art img { position: absolute; filter: drop-shadow(0 8px 12px rgba(0,0,0,.35)); }
+  #cover .art .a-fox { left: 26%; bottom: 0; width: 48%; height: auto; animation: bob 2.6s ease-in-out infinite; }
+  #cover .art .a-star { right: 10%; top: 2%; width: 26%; height: auto; animation: tw2 1.8s ease-in-out infinite; }
+  #cover .art .a-moon { left: 4%; top: 4%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff7d6, #ffe08a); box-shadow: 0 0 40px rgba(255,224,138,.55); }
+  @keyframes bob { 50% { transform: translateY(-7px); } }
+  @keyframes tw2 { 50% { transform: scale(1.12) rotate(8deg); } }
+  .big-btn { position: relative; border: 0; cursor: pointer; font-family: inherit; font-weight: 900; color: #3a2400;
+             background: linear-gradient(180deg, #ffe98a, #ffc23d); padding: 16px 34px; font-size: clamp(19px, 3.2vw, 26px);
+             border-radius: 999px; box-shadow: 0 6px 0 #c98a12, 0 14px 26px rgba(0,0,0,.35); transition: transform .08s; }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #c98a12, 0 8px 16px rgba(0,0,0,.3); }
+  #cover .hint { position: relative; margin-top: 14px; font-size: 15px; color: #a9b8e6; }
+
+  /* ---------- сцена ---------- */
+  #stage { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #stage.hidden { display: none; }
+  .topbar { position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+  .topbar .home { color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; background: rgba(0,0,0,.28);
+                  padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); }
+  .topbar .dots { flex: 1; display: flex; gap: 6px; justify-content: center; }
+  .topbar .dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.28); transition: background .2s, transform .2s; }
+  .topbar .dots i.on { background: #ffe48a; transform: scale(1.25); }
+  .topbar .replay { border: 1px solid rgba(255,255,255,.28); background: rgba(0,0,0,.28); color: #fff; font-family: inherit;
+                    font-weight: 800; font-size: 14px; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+
+  #scene { position: relative; flex: 1; min-height: 150px; overflow: hidden; transition: background .5s; }
+  #scene .layer { position: absolute; inset: 0; pointer-events: none; }
+  .hill { position: absolute; border-radius: 50% 50% 0 0; bottom: -6%; opacity: .9; }
+  .cloud { position: absolute; background: rgba(255,255,255,.85); border-radius: 999px; opacity: .8; animation: drift 7s ease-in-out infinite; }
+  .cloud:before, .cloud:after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+  .cloud:before { width: 60%; height: 160%; left: 18%; top: -60%; }
+  .cloud:after { width: 45%; height: 130%; right: 8%; top: -40%; }
+  @keyframes drift { 50% { transform: translateX(14px); } }
+  .scene-spr { position: absolute; filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
+  .moon { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff7d6, #ffe08a); box-shadow: 0 0 40px rgba(255,224,138,.5); }
+  .dotstar { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .85; }
+  .scene-spr.bob { animation: bob 2.6s ease-in-out infinite; }
+  .scene-spr.tw { animation: tw2 1.9s ease-in-out infinite; }
+
+  /* ---------- задания ---------- */
+  #task { position: absolute; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; padding: 10px; }
+  #task.on { display: flex; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(7px, 1.6vw, 12px); width: min(92%, 560px); }
+  .tile { aspect-ratio: 1; border-radius: 16px; border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.92);
+          display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; padding: 6px;
+          box-shadow: 0 6px 0 rgba(0,0,0,.18); transition: transform .08s; }
+  .tile:active { transform: translateY(2px); }
+  .tile img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+  .tile.taken { opacity: .25; pointer-events: none; transform: scale(.9); }
+  .tile.shake { animation: shk .3s; }
+  @keyframes shk { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .plank { width: 82%; height: 34%; border-radius: 6px; background: linear-gradient(180deg, #c98a4b, #9c6227);
+           border: 2px solid #7a4a1a; position: relative; }
+  .plank:before { content: ""; position: absolute; left: 8%; right: 8%; top: 42%; height: 3px; background: rgba(60,30,8,.45); border-radius: 2px; }
+  .plank:after { content: ""; position: absolute; left: 14%; top: 16%; width: 12%; height: 12%; border-radius: 50%; background: rgba(60,30,8,.35); }
+  .picks { display: flex; gap: clamp(8px, 2vw, 16px); width: min(94%, 640px); justify-content: center; flex-wrap: wrap; }
+  .pick { flex: 1 1 28%; min-width: 100px; max-width: 190px; aspect-ratio: .86; border-radius: 20px; border: 3px solid rgba(255,255,255,.35);
+          cursor: pointer; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end;
+          font-family: inherit; font-weight: 800; color: #fff; font-size: clamp(13px, 2.2vw, 17px); padding: 10px 8px; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+  .pick:active { transform: translateY(2px); }
+  .pick.shake { animation: shk .3s; }
+  .pick .lbl { width: 100%; text-align: center; background: rgba(0,0,0,.42); border-radius: 999px; padding: 5px 8px; }
+  .pick svg { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 76%; height: 76%; }
+  .pick.tree { background: linear-gradient(180deg, #2e7d4f, #17402b); }
+  .pick.stump { background: linear-gradient(180deg, #6a7a3a, #33401c); }
+  .pick.grass { background: linear-gradient(180deg, #4d8f3c, #274a1e); }
+  .starsbox { position: relative; width: 100%; height: 100%; }
+  .fstar { position: absolute; width: clamp(58px, 11vmin, 96px); height: clamp(58px, 11vmin, 96px); cursor: pointer; padding: 0; border: 0; background: none; animation: bob 2s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(255,230,120,.9)); }
+  .fstar:active { transform: scale(.9); }
+  .fstar.taken { display: none; }
+  .taskinfo { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 7; background: rgba(0,0,0,.45);
+              border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 6px 16px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+
+  /* ---------- текст и кнопки ---------- */
+  #panel { position: relative; z-index: 8; padding: 8px 14px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 9px;
+           background: linear-gradient(180deg, rgba(8,14,36,0) 0%, rgba(8,14,36,.72) 26%, rgba(8,14,36,.9) 100%); }
+  #subtitle { max-width: 820px; text-align: center; font-size: clamp(17px, 2.6vw, 23px); line-height: 1.36; font-weight: 600;
+              color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); max-height: 30vh; overflow-y: auto; }
+  #subtitle.small { font-size: clamp(15px, 2.1vw, 18px); opacity: .92; }
+  #question { font-weight: 900; font-size: clamp(18px, 2.8vw, 25px); color: #ffe48a; text-align: center; }
+  #options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 760px; }
+  .opt { border: 2px solid rgba(255,255,255,.45); background: rgba(255,255,255,.16); color: #fff; font-family: inherit; font-weight: 800;
+         font-size: clamp(16px, 2.4vw, 21px); padding: 14px 22px; border-radius: 18px; cursor: pointer; min-height: 56px; touch-action: manipulation; }
+  .opt:active { transform: translateY(2px); background: rgba(255,255,255,.28); }
+  #next { display: none; }
+  #next.on { display: inline-block; }
+  #soundhint { font-size: 13px; color: #ffd98a; min-height: 16px; }
+  .soundoff #soundhint { display: none; }
+
+  /* ---------- финал ---------- */
+  #finale { position: absolute; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            padding: 24px; background: radial-gradient(circle at 50% 30%, #3b2f7a 0%, #1c1c4a 50%, #0d1030 100%); }
+  #finale.on { display: flex; }
+  #finale img { width: min(34vw, 180px); height: auto; animation: bob 2.6s ease-in-out infinite; }
+  #finale h2 { margin: 10px 0 4px; font-size: clamp(24px, 5vw, 40px); color: #ffe48a; }
+  #finale p { margin: 0 0 16px; font-size: clamp(16px, 2.8vw, 22px); max-width: 640px; font-weight: 600; }
+  #finale .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .sec-btn { border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.14); color: #fff; font-family: inherit; font-weight: 800;
+             font-size: clamp(16px, 2.4vw, 20px); padding: 13px 24px; border-radius: 999px; cursor: pointer; }
+  .sec-btn:active { transform: translateY(2px); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="cover">
+    <div class="stars" id="cover-stars"></div>
+    <h1>Сказка бабушки Агафьи</h1>
+    <div class="sub">Лисёнок Рыжик и потерянная звёздочка</div>
+    <div class="art">
+      <div class="a-moon"></div>
+      <img class="a-star" id="cv-star" alt="">
+      <img class="a-fox" id="cv-fox" alt="">
+    </div>
+    <button class="big-btn" id="start-btn">Начать сказку ▶</button>
+    <div class="hint">Включи звук погромче — бабушка расскажет сказку голосом</div>
+  </div>
+
+  <div id="stage" class="hidden">
+    <div class="topbar">
+      <a class="home" href="../index.html">← Все игры</a>
+      <div class="dots" id="dots"></div>
+      <button class="replay" id="replay-btn" aria-label="Повторить">🔁 Ещё раз</button>
+    </div>
+    <div id="scene">
+      <div class="layer" id="scene-layer"></div>
+      <div class="taskinfo" id="taskinfo" style="display:none"></div>
+      <div id="task"></div>
+    </div>
+    <div id="panel">
+      <div id="question"></div>
+      <div id="options"></div>
+      <div id="subtitle"></div>
+      <div id="soundhint"></div>
+      <button class="big-btn" id="next">Дальше ▶</button>
+    </div>
+  </div>
+
+  <div id="finale">
+    <img id="fin-fox" alt="">
+    <h2>Спасибо, малышка!</h2>
+    <p>Ты настоящая помощница и настоящий друг. Спокойной ночи!</p>
+    <div class="row">
+      <button class="big-btn" id="again-btn">Ещё раз ▶</button>
+      <a class="sec-btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Все игры</a>
+    </div>
+  </div>
+
+  <audio id="au" playsinline preload="auto"></audio>
+</div>
+
+<script>
+window.__TALE_CFG__ = { title: "Сказка бабушки Агафьи", genre: "tale" };
+</script>
+<script src="../tel.js?v=0"></script>
+<script>
+(function () {
+'use strict';
+const TALE = [{"id": "intro", "kind": "story", "scene": "house", "audio": "intro", "text": "Здравствуй, малышка! Я — бабушка Агафья. Садись поудобнее. Я расскажу тебе сказку про лисёнка Рыжика и его звёздочку. Слушай внимательно и помогай Рыжику!"}, {"id": "ch1", "kind": "story", "scene": "house", "audio": "ch1", "text": "В одном сказочном лесу жил маленький лисёнок Рыжик. Каждый вечер он смотрел на небо и здоровался с самой яркой звёздочкой. Её звали Лу. Но однажды ночью звёздочка исчезла! Рыжик очень расстроился и решил найти свою подружку.", "question": "Куда сначала побежит Рыжик?", "options": [{"label": "В тёмный лес 🌲", "value": "forest", "reaction": "Рыжик заглянул в тёмный лес, но звёздочки там не было. Тогда он побежал к быстрой речке."}, {"label": "К быстрой речке 🌊", "value": "river", "reaction": "Рыжик побежал к быстрой речке — и там встретил черепаху Тошу."}]}, {"id": "ch2", "kind": "find", "scene": "river", "audio": "ch2", "text": "На берегу быстрой речки Рыжик встретил черепаху Тошу. — Здравствуй, Рыжик! — сказала Тоша. — Я видела, как звёздочка упала за тёмным лесом. Но мостик через речку сломался. Помоги мне собрать четыре дощечки!", "question": "Найди и нажми на четыре коричневые дощечки", "need": 4, "items": ["plank", "plank", "plank", "plank", "leaf", "shell", "rock", "apple"], "wrongHint": "Это не дощечка. Ищи коричневые полосочки!", "done": "Молодец! Мостик готов. Рыжик перебрался через речку и побежал дальше."}, {"id": "ch3", "kind": "pick", "scene": "forest", "audio": "ch3", "text": "В тёмном лесу было тихо-тихо. Вдруг Рыжик услышал, как кто-то плачет. Это был маленький зайчик Тишка. — Я потерял свой волшебный фонарик, — всхлипнул Тишка. — Без него я боюсь идти домой. Рыжик заметил, что из-за старого пенька пробивается тоненький лучик света.", "question": "Где же фонарик?", "options": [{"label": "Под ёлкой", "value": "tree"}, {"label": "За пеньком", "value": "stump", "correct": true}, {"label": "В траве", "value": "grass"}], "wrongHint": "Тут темно. Лучик света пробивался из-за старого пенька.", "done": "Верно! Фонарик нашёлся! Зайчик Тишка радостно побежал домой, а Рыжик увидел на земле серебристую звёздную пыль. Она вела к высокой горе."}, {"id": "ch4", "kind": "stars", "scene": "mountain", "audio": "ch4", "text": "Звёздная пыль привела Рыжика к высокой горе. На самой вершине, в облаках, что-то тихонько мерцало. Это была звёздочка Лу! Но она запуталась в облаке и не могла взлететь. Поймай пять звёздочек-огоньков, чтобы помочь ей!", "question": "Поймай пять звёздочек ⭐", "need": 5, "done": "Ура! Звёздочка Лу освободилась!"}, {"id": "ch5", "kind": "story", "scene": "sky", "audio": "ch5", "text": "Облако растаяло, и звёздочка Лу взлетела высоко на небо. — Спасибо, Рыжик! — прошептала она. — Ты настоящий друг! С тех пор звёздочка каждую ночь сияла над лесом ещё ярче. А лисёнок Рыжик знал: если помогать другим, любая беда обязательно закончится хорошо. Вот и сказке конец, а кто слушал и помогал — молодец!"}, {"id": "feedback", "kind": "feedback", "scene": "sky", "text": "", "questions": [{"id": "q1", "text": "А теперь скажи мне, малышка: что тебе больше всего понравилось?", "audio": "q1", "options": ["Слушать сказку 🎧", "Искать и нажимать 🖐", "Картинки и герои 🦊", "Всё понравилось ⭐"]}, {"id": "q2", "text": "А что было трудного?", "audio": "q2", "options": ["Ничего, всё легко 😊", "Искать дощечки 🪵", "Ловить звёздочки ⭐", "Долго слушать 🎧"]}, {"id": "q3", "text": "А хочешь ещё одну сказку?", "audio": "q3", "options": ["Да, ещё сказку! 📚", "Может быть 🤔", "Нет, хватит 🙃"]}]}];
+const SPR = {"fox": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"16\" ry=\"4\" fill=\"rgba(0,0,0,.15)\"/><path d=\"M45 42 q15 -2 13 -19 q-7 7 -14 8 z\" fill=\"#ef6a2e\"/><path d=\"M52 36 q5 -6 2 -11 q-3 6 -8 8 z\" fill=\"#fff3e6\"/><ellipse cx=\"32\" cy=\"46\" rx=\"14\" ry=\"12\" fill=\"#f26b3a\"/><ellipse cx=\"32\" cy=\"49\" rx=\"7.5\" ry=\"7\" fill=\"#fff3e6\"/><path d=\"M17 22 L13 5 L30 13 Z\" fill=\"#e8552a\"/><path d=\"M47 22 L51 5 L34 13 Z\" fill=\"#e8552a\"/><path d=\"M19.5 18.5 L17.5 10 L26 14.5 Z\" fill=\"#3b2a22\"/><path d=\"M44.5 18.5 L46.5 10 L38 14.5 Z\" fill=\"#3b2a22\"/><ellipse cx=\"32\" cy=\"24\" rx=\"17\" ry=\"14.5\" fill=\"#f57542\"/><ellipse cx=\"23\" cy=\"31\" rx=\"9\" ry=\"6\" fill=\"#fff3e6\"/><ellipse cx=\"41\" cy=\"31\" rx=\"9\" ry=\"6\" fill=\"#fff3e6\"/><ellipse cx=\"32\" cy=\"34\" rx=\"8\" ry=\"6.5\" fill=\"#fff3e6\"/><circle cx=\"25\" cy=\"24\" r=\"3.3\" fill=\"#2b1a0e\"/><circle cx=\"26.1\" cy=\"22.7\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"39\" cy=\"24\" r=\"3.3\" fill=\"#2b1a0e\"/><circle cx=\"40.1\" cy=\"22.7\" r=\"1.2\" fill=\"#fff\"/><path d=\"M29.6 29.4 h4.8 l-2.4 2.8 z\" fill=\"#2b1a0e\"/><path d=\"M32 32.2 q-2.4 2.6 -5 1 M32 32.2 q2.4 2.6 5 1\" stroke=\"#2b1a0e\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\"/><\/svg>", "star": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"12\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M32 8 l7.4 15.2 16.6 2.4 -12 11.7 2.8 16.6 -14.8 -7.8 -14.8 7.8 2.8 -16.6 -12 -11.7 16.6 -2.4 z\" fill=\"#ffd23f\" stroke=\"#e0a800\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"26\" cy=\"30\" r=\"2.2\" fill=\"#2b1a0e\"/><circle cx=\"38\" cy=\"30\" r=\"2.2\" fill=\"#2b1a0e\"/><path d=\"M27 37 q5 4 10 0\" stroke=\"#2b1a0e\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><\/svg>", "turtle": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"20\" ry=\"4\" fill=\"rgba(0,0,0,.15)\"/><ellipse cx=\"24\" cy=\"50\" rx=\"6\" ry=\"5\" fill=\"#8fd46a\"/><ellipse cx=\"42\" cy=\"50\" rx=\"6\" ry=\"5\" fill=\"#8fd46a\"/><path d=\"M10 44 q0 -24 22 -24 q22 0 22 24 z\" fill=\"#5fbf5a\" stroke=\"#3f9c4d\" stroke-width=\"2.4\"/><path d=\"M22 34 l10 -8 l10 8 l-4 10 h-12 z\" fill=\"#8fd46a\" stroke=\"#3f9c4d\" stroke-width=\"2\"/><circle cx=\"54\" cy=\"36\" r=\"9\" fill=\"#8fd46a\" stroke=\"#3f9c4d\" stroke-width=\"2\"/><circle cx=\"55\" cy=\"33\" r=\"1.8\" fill=\"#1c3a1f\"/><path d=\"M52 39 q3 2 6 0\" stroke=\"#1c3a1f\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><\/svg>", "bunny": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"15\" ry=\"3.5\" fill=\"rgba(0,0,0,.15)\"/><ellipse cx=\"23\" cy=\"16\" rx=\"6\" ry=\"15\" fill=\"#f7f2fb\" stroke=\"#d9cfe6\" stroke-width=\"2\" transform=\"rotate(-8 23 16)\"/><ellipse cx=\"41\" cy=\"16\" rx=\"6\" ry=\"15\" fill=\"#f7f2fb\" stroke=\"#d9cfe6\" stroke-width=\"2\" transform=\"rotate(8 41 16)\"/><ellipse cx=\"23\" cy=\"15\" rx=\"2.6\" ry=\"9\" fill=\"#ffc2d4\" transform=\"rotate(-8 23 15)\"/><ellipse cx=\"41\" cy=\"15\" rx=\"2.6\" ry=\"9\" fill=\"#ffc2d4\" transform=\"rotate(8 41 15)\"/><ellipse cx=\"32\" cy=\"46\" rx=\"15\" ry=\"12\" fill=\"#f7f2fb\" stroke=\"#d9cfe6\" stroke-width=\"2\"/><ellipse cx=\"32\" cy=\"28\" rx=\"16\" ry=\"13.5\" fill=\"#fbf8ff\" stroke=\"#d9cfe6\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"28\" r=\"3.2\" fill=\"#2b1a0e\"/><circle cx=\"26.2\" cy=\"26.7\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"39\" cy=\"28\" r=\"3.2\" fill=\"#2b1a0e\"/><circle cx=\"40.2\" cy=\"26.7\" r=\"1.1\" fill=\"#fff\"/><path d=\"M29.8 33 h4.4 l-2.2 2.4 z\" fill=\"#ff8fa3\"/><path d=\"M32 35.4 q-2.5 2.6 -5 1.2 M32 35.4 q2.5 2.6 5 1.2\" stroke=\"#8a6a75\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"19\" cy=\"33\" rx=\"3.2\" ry=\"2\" fill=\"#ffc2d4\" opacity=\".8\"/><ellipse cx=\"45\" cy=\"33\" rx=\"3.2\" ry=\"2\" fill=\"#ffc2d4\" opacity=\".8\"/><\/svg>", "leaf": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"59\" rx=\"14\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M12 50 q4 -34 40 -38 q6 36 -22 44 q-10 3 -18 -6 z\" fill=\"#ffb347\" stroke=\"#d98a1c\" stroke-width=\"2.4\"/><path d=\"M12 50 q16 -16 34 -30 M24 38 l-2 -10 M32 31 l0 -10 M22 40 l-8 -2 M38 28 l8 -3\" fill=\"none\" stroke=\"#d98a1c\" stroke-width=\"2\" stroke-linecap=\"round\"/><\/svg>", "shell": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"57\" rx=\"18\" ry=\"3.6\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M8 48 q0 -30 24 -30 q24 0 24 30 q-8 6 -24 6 q-16 0 -24 -6 z\" fill=\"#ffc2d4\" stroke=\"#e08aa8\" stroke-width=\"2.4\"/><path d=\"M32 18 l-14 28 M32 18 l-7 30 M32 18 l0 32 M32 18 l7 30 M32 18 l14 28\" stroke=\"#e08aa8\" stroke-width=\"2\" fill=\"none\"/><path d=\"M8 48 q24 10 48 0\" fill=\"none\" stroke=\"#e08aa8\" stroke-width=\"2.6\"/><\/svg>", "rock": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M10 48 L18 22 L34 12 L52 22 L56 44 L44 54 L20 54 Z\" fill=\"#9aa3b5\" stroke=\"#6d7688\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M22 24 L34 16 L44 24\" fill=\"none\" stroke=\"#cbd2df\" stroke-width=\"3\" stroke-linecap=\"round\"/><\/svg>", "apple": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M32 18 q2 -8 8 -10 q1 7 -6 11\" fill=\"none\" stroke=\"#6b4423\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M40 16 q10 -6 14 2 q-9 4 -14 -2z\" fill=\"#4dbb4d\"/><path d=\"M32 19 C14 13 8 28 12 42 C15 53 24 58 32 55 C40 58 49 53 52 42 C56 28 50 13 32 19 Z\" fill=\"#ff4d4d\" stroke=\"#cc2f3a\" stroke-width=\"2.5\"/><ellipse cx=\"22\" cy=\"30\" rx=\"5\" ry=\"8\" fill=\"#fff\" opacity=\".35\" transform=\"rotate(20 22 30)\"/><\/svg>"};
+const $ = function (id) { return document.getElementById(id); };
+const au = $('au');
+const TEL = (window.__tel && window.__tel.ev) ? window.__tel : { ev: function () {} };
+
+function sprUrl(n) { return SPR[n] ? ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SPR[n])) : ''; }
+$('cv-fox').src = sprUrl('fox'); $('cv-star').src = sprUrl('star'); $('fin-fox').src = sprUrl('fox');
+
+let idx = 0, state = 'cover', listened = 0, audioStart = 0, startedAt = 0, answered = {}, wrongs = {}, qIndex = 0, finished = false;
+let audioKeyNow = '', audioDur = 0;
+
+// звёзды на обложке
+(function () {
+  const box = $('cover-stars');
+  let h = '';
+  for (let i = 0; i < 42; i++) h += '<i style="left:' + ((i * 37 + 11) % 100) + '%;top:' + ((i * 53 + 7) % 90) + '%;animation-delay:' + ((i % 7) * .3) + 's"></i>';
+  box.innerHTML = h;
+})();
+
+function ev(name, data) {
+  try { TEL.ev(name, Object.assign({ step: (TALE[idx] || {}).id || '', idx: idx }, data || {})); } catch (e) {}
+}
+function updState() {
+  window.__tale = {
+    step: idx, id: (TALE[idx] || {}).id || '', kind: (TALE[idx] || {}).kind || '',
+    started: state !== 'cover', finished: finished, answered: Object.keys(answered).length,
+    audio: audioKeyNow, audioPaused: !!au.paused
+  };
+}
+function show(el, on) { el.classList.toggle('on', !!on); }
+
+// ---------- сцена ----------
+function drawScene(scene) {
+  const L = $('scene-layer');
+  const S = $('scene');
+  const bgs = {
+    house: 'linear-gradient(180deg, #2b2e6e 0%, #5b4b8a 52%, #2f5a3a 52.5%, #1c3a25 100%)',
+    river: 'linear-gradient(180deg, #4a5aa8 0%, #7f8fd8 40%, #2b6aa8 40.5%, #163b66 100%)',
+    forest: 'linear-gradient(180deg, #10233a 0%, #16324a 48%, #143a26 48.5%, #0b2416 100%)',
+    mountain: 'linear-gradient(180deg, #1a1a52 0%, #3a3a8a 46%, #4a5aa0 46.5%, #26356a 100%)',
+    sky: 'radial-gradient(circle at 50% 30%, #2c3b86 0%, #161d4b 55%, #0b1030 100%)'
+  };
+  S.style.background = bgs[scene] || bgs.sky;
+  let h = '';
+  const addSpr = function (name, x, y, w, cls) {
+    h += '<img class="scene-spr ' + (cls || '') + '" src="' + sprUrl(name) + '" style="left:' + x + '%;top:' + y + '%;width:' + w + '%" alt="">';
+  };
+  for (let i = 0; i < 26; i++) h += '<div class="dotstar" style="left:' + ((i * 41 + 9) % 98) + '%;top:' + ((i * 29 + 5) % 46) + '%;"></div>';
+  if (scene === 'house') {
+    h += '<div class="moon" style="right:9%;top:8%;width:11%;aspect-ratio:1"></div>';
+    h += '<div class="hill" style="left:-10%;width:70%;height:40%;background:#2a5033"></div><div class="hill" style="right:-12%;width:64%;height:34%;background:#23452c"></div>';
+    addSpr('fox', 32, 40, 30, 'bob');
+    addSpr('star', 8, 12, 11, 'tw');
+    h += '<div style="position:absolute;left:8%;bottom:6%;font-size:clamp(34px,7vw,64px)">🏡</div>';
+  } else if (scene === 'river') {
+    h += '<div class="hill" style="left:-8%;width:56%;height:30%;background:#2f5a3a"></div><div class="hill" style="right:-10%;width:60%;height:26%;background:#284d33"></div>';
+    addSpr('turtle', 58, 44, 22, 'bob');
+    addSpr('fox', 26, 46, 24, 'bob');
+    addSpr('leaf', 10, 60, 9);
+  } else if (scene === 'forest') {
+    h += '<div class="hill" style="left:-14%;width:80%;height:34%;background:#123020"></div><div class="hill" style="right:-16%;width:86%;height:30%;background:#0f281b"></div>';
+    addSpr('bunny', 60, 44, 22, 'bob');
+    addSpr('fox', 24, 48, 24, 'bob');
+    addSpr('leaf', 12, 66, 8); addSpr('leaf', 80, 68, 8);
+    h += '<div style="position:absolute;left:51%;bottom:14%;width:9%;height:9%;background:radial-gradient(circle, rgba(255,240,150,.95), rgba(255,240,150,0) 70%)"></div>';
+  } else if (scene === 'mountain') {
+    h += '<div class="cloud" style="width:34%;height:10%;left:12%;top:16%"></div><div class="cloud" style="width:28%;height:8%;right:10%;top:24%;animation-delay:1.2s"></div>';
+    h += '<div style="position:absolute;left:14%;bottom:-6%;width:72%;height:72%;background:linear-gradient(160deg,#6a7ac0 0%,#3c4a8c 70%);clip-path:polygon(50% 0%,100% 100%,0% 100%)"></div>';
+    addSpr('fox', 12, 56, 20, 'bob');
+    addSpr('star', 46, 16, 13, 'tw');
+    h += '<div class="cloud" style="width:26%;height:9%;left:40%;top:26%"></div>';
+  } else {
+    h += '<div class="moon" style="left:12%;top:12%;width:12%;aspect-ratio:1"></div>';
+    h += '<div class="hill" style="left:-10%;width:70%;height:22%;background:#16301f"></div><div class="hill" style="right:-10%;width:66%;height:18%;background:#122718"></div>';
+    addSpr('fox', 36, 58, 24, 'bob');
+    addSpr('star', 66, 14, 16, 'tw');
+    addSpr('star', 22, 24, 8, 'tw');
+  }
+  L.innerHTML = h;
+}
+
+// ---------- аудио ----------
+let audioEnded = true;
+function playAudio(key, cb) {
+  audioKeyNow = key;
+  listened = 0; audioStart = Date.now();
+  $('soundhint').textContent = '';
+  try {
+    au.pause();
+    au.src = 'audio/' + key + '.mp3';
+    au.currentTime = 0;
+    const p = au.play();
+    ev('audio_play', { key: key });
+    if (p && p.catch) p.then(function () { updState(); }).catch(function (err) {
+      ev('audio_blocked', { key: key, err: String(err).slice(0, 60) });
+      audioEnded = true;
+      $('soundhint').textContent = 'Звук не включился — нажми «🔁 Ещё раз» или читай текст ниже';
+      if (cb) cb();
+    });
+  } catch (e) {
+    ev('audio_error', { key: key, err: String(e).slice(0, 60) });
+    audioEnded = true;
+    if (cb) cb();
+  }
+  updState();
+}
+au.addEventListener('ended', function () {
+  const dur = au.duration || ((Date.now() - audioStart) / 1000);
+  listened = dur;
+  audioEnded = true;
+  ev('audio_end', { key: audioKeyNow, dur: Math.round(dur * 10) / 10 });
+  updState();
+  onAudioDone();
+});
+au.addEventListener('error', function () {
+  if (!audioKeyNow) return;
+  ev('audio_error', { key: audioKeyNow });
+  audioEnded = true;
+  $('soundhint').textContent = 'Звук не загрузился — нажми «🔁 Ещё раз» или читай текст';
+  onAudioDone();
+});
+let doneCb = null;
+function onAudioDone() { if (doneCb) { const f = doneCb; doneCb = null; f(); } }
+
+// ---------- шаги ----------
+function renderDots() {
+  let h = '';
+  const total = TALE.length;
+  for (let i = 0; i < total; i++) h += '<i class="' + (i <= idx ? 'on' : '') + '"></i>';
+  $('dots').innerHTML = h;
+}
+
+function resetPanel() {
+  $('task').className = ''; $('task').innerHTML = ''; $('taskinfo').style.display = 'none';
+  $('options').innerHTML = ''; $('options').style.visibility = 'visible'; $('question').textContent = ''; $('next').classList.remove('on');
+  $('subtitle').textContent = ''; $('subtitle').className = '';
+  doneCb = null;
+}
+
+function enterStep(i, viaGesture) {
+  idx = i;
+  const st = TALE[i];
+  if (!st) { goFinale(); return; }
+  updState();
+  renderDots();
+  resetPanel();
+  state = 'play';
+  drawScene(st.scene);
+  ev('step_enter', { id: st.id, kind: st.kind });
+  $('subtitle').textContent = st.text || '';
+  $('subtitle').classList.toggle('small', !!st.small);
+
+  if (st.kind === 'story') {
+    if (st.question) $('question').textContent = st.question;
+    if (st.options) { renderChoice(st); $('options').style.visibility = 'hidden'; }
+    doneCb = function () {
+      if (!st.options) $('next').classList.add('on');
+      else $('options').style.visibility = 'visible';
+    };
+    if (viaGesture) playAudio(st.audio); else { $('next').classList.add('on'); }
+  } else if (st.kind === 'find') {
+    startFind(st);
+    $('next').classList.remove('on');
+    if (viaGesture) playAudio(st.audio);
+  } else if (st.kind === 'pick') {
+    startPick(st);
+    if (viaGesture) playAudio(st.audio);
+  } else if (st.kind === 'stars') {
+    startStars(st);
+    if (viaGesture) playAudio(st.audio);
+  } else if (st.kind === 'feedback') {
+    startFeedback(st);
+  }
+  updState();
+}
+
+function renderChoice(st) {
+  const box = $('options');
+  st.options.forEach(function (o) {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o.label; b.setAttribute('data-v', o.value);
+    b.addEventListener('click', function () {
+      answered[st.id] = o.value;
+      ev('choice', { id: st.id, value: o.value });
+      $('options').innerHTML = '';
+      $('subtitle').textContent = o.reaction || '';
+      $('question').textContent = '';
+      $('next').classList.add('on');
+      updState();
+    });
+    box.appendChild(b);
+  });
+}
+
+// find: коричневые дощечки среди листьев/ракушек/камней/яблок
+function startFind(st) {
+  const need = st.need || 4;
+  let got = 0;
+  const tiles = [];
+  const kinds = st.items || ['plank', 'plank', 'plank', 'plank', 'leaf', 'shell', 'rock', 'apple'];
+  // фиксированный перемешанный порядок, разный для каждого запуска
+  for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; }
+  const task = $('task'); task.className = 'on';
+  const info = $('taskinfo'); info.style.display = 'block'; info.textContent = 'Дощечки: 0 из ' + need;
+  const grid = document.createElement('div'); grid.className = 'tiles';
+  kinds.forEach(function (k) {
+    const d = document.createElement('div'); d.className = 'tile';
+    if (k === 'plank') { d.innerHTML = '<div class="plank"></div>'; }
+    else { d.innerHTML = '<img src="' + sprUrl(k) + '" alt="">'; }
+    d.addEventListener('click', function () {
+      if (d.classList.contains('taken')) return;
+      if (k === 'plank') {
+        d.classList.add('taken'); got++;
+        info.textContent = 'Дощечки: ' + got + ' из ' + need;
+        ev('task_ok', { id: st.id, got: got, need: need });
+        if (got >= need) {
+          task.className = ''; info.style.display = 'none';
+          $('subtitle').textContent = st.done || 'Молодец!';
+          $('next').classList.add('on');
+          ev('task_done', { id: st.id, ms: Date.now() - startedAt });
+          updState();
+        }
+      } else {
+        wrongs[st.id] = (wrongs[st.id] || 0) + 1;
+        ev('task_wrong', { id: st.id, kind: k });
+        d.classList.add('shake'); setTimeout(function () { d.classList.remove('shake'); }, 320);
+        $('soundhint').textContent = st.wrongHint || 'Это не то. Попробуй ещё!';
+        setTimeout(function () { if ($('soundhint').textContent === (st.wrongHint || 'Это не то. Попробуй ещё!')) $('soundhint').textContent = ''; }, 2600);
+      }
+    });
+    grid.appendChild(d);
+  });
+  task.innerHTML = ''; task.appendChild(grid);
+  startedAt = Date.now(); state = 'task';
+}
+
+const PICK_SVG = {
+  tree: '<svg viewBox="0 0 100 120"><rect x="44" y="82" width="12" height="34" rx="4" fill="#6b4226"/><path d="M50 6 L82 62 H18 Z" fill="#2e9a5b"/><path d="M50 30 L86 92 H14 Z" fill="#23804a"/></svg>',
+  stump: '<svg viewBox="0 0 100 120"><ellipse cx="50" cy="94" rx="40" ry="14" fill="#7a4a1f"/><rect x="14" y="60" width="72" height="36" rx="8" fill="#9c6227"/><ellipse cx="50" cy="60" rx="36" ry="13" fill="#c98a4b"/><ellipse cx="50" cy="60" rx="22" ry="7" fill="none" stroke="#8a5a24" stroke-width="2.5"/><ellipse cx="50" cy="60" rx="10" ry="3" fill="none" stroke="#8a5a24" stroke-width="2"/></svg>',
+  grass: '<svg viewBox="0 0 100 120"><path d="M8 110 Q14 70 20 110 Q28 56 36 110 Q46 64 54 110 Q62 50 70 110 Q80 68 90 110 Z" fill="#3d8f3a"/><path d="M20 110 Q26 80 32 110 Q44 72 50 110 Q64 78 72 110 Z" fill="#2c6e2b"/></svg>'
+};
+function startPick(st) {
+  const task = $('task'); task.className = 'on';
+  const wrap = document.createElement('div'); wrap.className = 'picks';
+  st.options.forEach(function (o) {
+    const b = document.createElement('button'); b.className = 'pick ' + o.value; b.setAttribute('data-v', o.value);
+    b.innerHTML = (PICK_SVG[o.value] || '') + '<span class="lbl">' + o.label + '</span>';
+    b.addEventListener('click', function () {
+      if (o.correct) {
+        answered[st.id] = o.value;
+        ev('pick_ok', { id: st.id, value: o.value, wrongs: wrongs[st.id] || 0, ms: Date.now() - startedAt });
+        task.className = ''; task.innerHTML = '';
+        $('subtitle').textContent = st.done || 'Верно!';
+        $('question').textContent = '';
+        $('next').classList.add('on');
+        updState();
+      } else {
+        wrongs[st.id] = (wrongs[st.id] || 0) + 1;
+        ev('pick_wrong', { id: st.id, value: o.value });
+        b.classList.add('shake'); setTimeout(function () { b.classList.remove('shake'); }, 320);
+        $('soundhint').textContent = st.wrongHint || 'Тут пусто. Попробуй ещё раз!';
+      }
+    });
+    wrap.appendChild(b);
+  });
+  task.innerHTML = ''; task.appendChild(wrap);
+  startedAt = Date.now(); state = 'task';
+}
+
+function startStars(st) {
+  const need = st.need || 5;
+  let got = 0;
+  const task = $('task'); task.className = 'on';
+  const info = $('taskinfo'); info.style.display = 'block'; info.textContent = 'Звёздочки: 0 из ' + need;
+  const box = document.createElement('div'); box.className = 'starsbox';
+  const spots = [[8, 10], [76, 9], [40, 30], [62, 48], [86, 56]];
+  for (let i = 0; i < need; i++) {
+    const s = document.createElement('button'); s.className = 'fstar';
+    s.style.left = spots[i][0] + '%'; s.style.top = spots[i][1] + '%';
+    s.style.animationDelay = (i * 0.25) + 's';
+    s.innerHTML = '<img src="' + sprUrl('star') + '" style="width:100%;height:100%" alt="">';
+    s.addEventListener('click', function () {
+      if (s.classList.contains('taken')) return;
+      s.classList.add('taken'); got++;
+      info.textContent = 'Звёздочки: ' + got + ' из ' + need;
+      ev('star_get', { id: st.id, got: got, need: need });
+      if (got >= need) {
+        task.className = ''; task.innerHTML = ''; info.style.display = 'none';
+        $('subtitle').textContent = st.done || 'Ура!';
+        $('next').classList.add('on');
+        ev('task_done', { id: st.id, ms: Date.now() - startedAt });
+        updState();
+      }
+    });
+    box.appendChild(s);
+  }
+  task.innerHTML = ''; task.appendChild(box);
+  startedAt = Date.now(); state = 'task';
+}
+
+function startFeedback(st) {
+  qIndex = 0;
+  state = 'feedback';
+  renderFeedbackQ();
+}
+function renderFeedbackQ() {
+  const st = TALE[idx];
+  const q = st.questions[qIndex];
+  $('task').className = ''; $('taskinfo').style.display = 'none';
+  $('question').textContent = q.text;
+  $('subtitle').textContent = '';
+  $('options').innerHTML = '';
+  q.options.forEach(function (o) {
+    const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', function () {
+      answered[q.id] = o;
+      ev('feedback', { q: q.id, value: o });
+      updState();
+      qIndex++;
+      if (qIndex < st.questions.length) { renderFeedbackQ(); playAudio(st.questions[qIndex].audio); }
+      else { goFinale(); }
+    });
+    $('options').appendChild(b);
+  });
+  playAudio(q.audio);
+}
+
+function goFinale() {
+  finished = true; state = 'done';
+  audioKeyNow = '';
+  try { au.pause(); } catch (e) {}
+  ev('tale_finish', { sec: Math.round((Date.now() - taleT0) / 1000), answers: answered, wrongs: wrongs });
+  $('finale').classList.add('on');
+  $('stage').classList.add('hidden');
+  updState();
+}
+
+let taleT0 = Date.now();
+$('start-btn').addEventListener('click', function () {
+  ev('tale_start', {});
+  $('cover').classList.add('hidden');
+  $('stage').classList.remove('hidden');
+  taleT0 = Date.now();
+  enterStep(0, true);
+});
+$('next').addEventListener('click', function () {
+  ev('next', { after: (TALE[idx] || {}).id || '' });
+  enterStep(idx + 1, true);
+});
+$('replay-btn').addEventListener('click', function () {
+  const st = TALE[idx];
+  ev('replay_audio', { id: st.id });
+  let key = st.audio;
+  if (st.kind === 'feedback' && st.questions && st.questions[qIndex]) key = st.questions[qIndex].audio;
+  if (key) playAudio(key);
+});
+$('again-btn').addEventListener('click', function () {
+  ev('tale_replay', {});
+  answered = {}; wrongs = {}; qIndex = 0; finished = false;
+  $('finale').classList.remove('on');
+  $('stage').classList.remove('hidden');
+  taleT0 = Date.now();
+  enterStep(0, true);
+});
+window.addEventListener('error', function (e) { ev('js_error', { msg: String(e.message || e).slice(0, 120) }); });
+document.addEventListener('visibilitychange', function () { if (document.hidden) ev('hidden', {}); updState(); });
+updState();
+})();
+</script>
+</body>
+</html>
