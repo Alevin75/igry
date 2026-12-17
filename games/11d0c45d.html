@@ -24,7 +24,7 @@
 <script>
 (function () {
 'use strict';
-const CFG = {"title": "Кот и рыба", "tagline": "Собери всю рыбу и убеги от собак", "hint": "Стрелки — движение и прыжок", "theme_name": "day", "theme": {"skyTop": "#5db9ff", "skyBottom": "#dff4ff", "hillFar": "#a9e0a3", "hill": "#6fcb7d", "grass": "#59c14f", "grassDark": "#3f9c3a", "ground": "#8b5a3c", "groundLight": "#a4714d", "accent": "#ffb703", "cloud": "#ffffff", "sun": "#fff4b8", "night": false, "hills": true}, "hero": {"sprite": "cat", "name": "Кот", "speed": 235, "jump": 700}, "enemy": {"sprite": "dog", "name": "Собаки", "speed": 75}, "item": {"sprite": "fish", "name": "рыбы"}, "world": {"length": 3600, "groundY": 468, "grounds": [[0, 1239], [1349, 2393], [2503, 3600]], "platforms": [[229, 371, 175], [1584, 367, 174], [2701, 356, 120], [646, 372, 179], [1951, 372, 155], [3099, 364, 112]], "items": [[287, 335], [345, 335], [1642, 331], [1700, 331], [2761, 320], [705, 336], [765, 336], [2002, 336], [2054, 336], [3155, 328], [626, 426], [2713, 426]], "enemies": [[3152, 125], [1986, 144], [812, 162], [2707, 152]], "flagX": 3480, "deco": [[74, "bush", 0], [549, "mushroom", 14], [906, "mushroom", 11], [1106, "rock", 10], [1438, "rock", 5], [1809, "tree", 5], [2277, "flower", 8], [2579, "rock", 3], [3048, "flower", 12], [3293, "flower", 12], [3427, "rock", 3]]}, "seed": 4074999567};
+const CFG = {"title": "Кот и рыба", "tagline": "Собери всю рыбу и убеги от собак", "hint": "Стрелки — движение и прыжок", "theme_name": "day", "theme": {"skyTop": "#143f97", "skyBottom": "#4e6b97", "hillFar": "#377c46", "hill": "#1e7444", "grass": "#19662a", "grassDark": "#164f26", "ground": "#483220", "groundLight": "#543d27", "accent": "#fac162", "cloud": "#76747e", "sun": "#fffab8", "night": false, "hills": true, "skin": "neon", "ui": {"font": "\"Verdana\", \"Segoe UI\", sans-serif", "panel": "rgba(14,4,40,.62)", "radius": 999, "border": "rgba(255,79,216,.9)", "titleColor": "#7cf5ff", "btnText": "#0a0420", "overlay": "neon", "name": "neon"}, "weather": "petals"}, "hero": {"sprite": "cat", "name": "Кот", "speed": 235, "jump": 700}, "enemy": {"sprite": "dog", "name": "Собаки", "speed": 75}, "item": {"sprite": "fish", "name": "рыбы"}, "world": {"length": 3600, "groundY": 468, "grounds": [[0, 1239], [1349, 2393], [2503, 3600]], "platforms": [[229, 371, 175], [1584, 367, 174], [2701, 356, 120], [646, 372, 179], [1951, 372, 155], [3099, 364, 112]], "items": [[287, 335], [345, 335], [1642, 331], [1700, 331], [2761, 320], [705, 336], [765, 336], [2002, 336], [2054, 336], [3155, 328], [626, 426], [2713, 426]], "enemies": [[3152, 125], [1986, 144], [812, 162], [2707, 152]], "flagX": 3480, "deco": [[74, "bush", 0], [549, "mushroom", 14], [906, "mushroom", 11], [1106, "rock", 10], [1438, "rock", 5], [1809, "tree", 5], [2277, "flower", 8], [2579, "rock", 3], [3048, "flower", 12], [3293, "flower", 12], [3427, "rock", 3]]}, "seed": 4074999567, "skin": "neon"};
 const W = 960, H = 540;
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
@@ -42,6 +42,7 @@ setTimeout(fit, 300);
 if (window.ResizeObserver) { try { new ResizeObserver(fit).observe(document.documentElement); } catch (e) {} }
 
 const T = CFG.theme;
+const UI = (T && T.ui) || {}; const FONT = UI.font || '"Segoe UI", system-ui, sans-serif';
 const GY = CFG.world.groundY;
 const LEN = CFG.world.length;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -49,19 +50,7 @@ cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
 // ---------- спрайты (векторные SVG-ассеты) ----------
-const SVG = {
-cat: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="17" ry="4" fill="rgba(0,0,0,.15)"/><path d="M46 42 q14 -3 12 -17" fill="none" stroke="#e8892b" stroke-width="6" stroke-linecap="round"/><ellipse cx="32" cy="46" rx="15" ry="12" fill="#f29b38"/><ellipse cx="32" cy="49" rx="8" ry="7" fill="#fff0d8"/><path d="M18 22 L16 6 L31 14 Z" fill="#f5a544"/><path d="M46 22 L48 6 L33 14 Z" fill="#f5a544"/><path d="M20.5 19 L19.5 10.5 L27 14.5 Z" fill="#ffb7c2"/><path d="M43.5 19 L44.5 10.5 L37 14.5 Z" fill="#ffb7c2"/><ellipse cx="32" cy="25" rx="17" ry="14.5" fill="#f8ad4c"/><path d="M32 11.5 v5 M26 12.5 v4 M38 12.5 v4" stroke="#e08a2a" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="25" r="3.4" fill="#2b1a0e"/><circle cx="26.2" cy="23.6" r="1.2" fill="#fff"/><circle cx="39" cy="25" r="3.4" fill="#2b1a0e"/><circle cx="40.2" cy="23.6" r="1.2" fill="#fff"/><ellipse cx="19.5" cy="30" rx="3.4" ry="2" fill="#ff9aa8" opacity=".75"/><ellipse cx="44.5" cy="30" rx="3.4" ry="2" fill="#ff9aa8" opacity=".75"/><path d="M29.6 29.6 h4.8 l-2.4 2.6 z" fill="#ff7f8f"/><path d="M32 32.2 q-3 3 -6 1.4 M32 32.2 q3 3 6 1.4" stroke="#8a4a1a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M11 26 l-6 -2 M11 30 l-6 0 M53 26 l6 -2 M53 30 l6 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/></svg>',
-robot: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="15" ry="3.5" fill="rgba(0,0,0,.15)"/><rect x="30" y="5" width="4" height="8" rx="2" fill="#5b7cfa"/><circle cx="32" cy="5" r="3.6" fill="#ffd166"/><rect x="8" y="23" width="7" height="19" rx="3.5" fill="#dfe7ff" stroke="#5b7cfa" stroke-width="2"/><rect x="49" y="23" width="7" height="19" rx="3.5" fill="#dfe7ff" stroke="#5b7cfa" stroke-width="2"/><rect x="13" y="13" width="38" height="27" rx="10" fill="#eef2ff" stroke="#5b7cfa" stroke-width="2.5"/><rect x="18" y="19" width="28" height="15" rx="7.5" fill="#1b2350"/><circle cx="26" cy="26.5" r="3.3" fill="#7cf5ff"/><circle cx="38" cy="26.5" r="3.3" fill="#7cf5ff"/><rect x="17" y="42" width="30" height="17" rx="8" fill="#5b7cfa"/><rect x="24" y="46.5" width="16" height="8" rx="4" fill="#ffd166"/><circle cx="22" cy="50" r="2" fill="#fff" opacity=".7"/></svg>',
-fox: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="16" ry="4" fill="rgba(0,0,0,.15)"/><path d="M45 42 q15 -2 13 -19 q-7 7 -14 8 z" fill="#ef6a2e"/><path d="M52 36 q5 -6 2 -11 q-3 6 -8 8 z" fill="#fff3e6"/><ellipse cx="32" cy="46" rx="14" ry="12" fill="#f26b3a"/><ellipse cx="32" cy="49" rx="7.5" ry="7" fill="#fff3e6"/><path d="M17 22 L13 5 L30 13 Z" fill="#e8552a"/><path d="M47 22 L51 5 L34 13 Z" fill="#e8552a"/><path d="M19.5 18.5 L17.5 10 L26 14.5 Z" fill="#3b2a22"/><path d="M44.5 18.5 L46.5 10 L38 14.5 Z" fill="#3b2a22"/><ellipse cx="32" cy="24" rx="17" ry="14.5" fill="#f57542"/><ellipse cx="23" cy="31" rx="9" ry="6" fill="#fff3e6"/><ellipse cx="41" cy="31" rx="9" ry="6" fill="#fff3e6"/><ellipse cx="32" cy="34" rx="8" ry="6.5" fill="#fff3e6"/><circle cx="25" cy="24" r="3.3" fill="#2b1a0e"/><circle cx="26.1" cy="22.7" r="1.2" fill="#fff"/><circle cx="39" cy="24" r="3.3" fill="#2b1a0e"/><circle cx="40.1" cy="22.7" r="1.2" fill="#fff"/><path d="M29.6 29.4 h4.8 l-2.4 2.8 z" fill="#2b1a0e"/><path d="M32 32.2 q-2.4 2.6 -5 1 M32 32.2 q2.4 2.6 5 1" stroke="#2b1a0e" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
-dog: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="17" ry="4" fill="rgba(0,0,0,.15)"/><ellipse cx="32" cy="46" rx="15" ry="12" fill="#9a6b4a"/><ellipse cx="32" cy="49" rx="8" ry="7" fill="#e8c9a8"/><path d="M17 19 q-11 5 -9 21 q9 -3 11 -12 z" fill="#7a4f34"/><path d="M47 19 q11 5 9 21 q-9 -3 -11 -12 z" fill="#7a4f34"/><ellipse cx="32" cy="24" rx="16" ry="14.5" fill="#a8744f"/><ellipse cx="32" cy="31" rx="9" ry="7" fill="#e8c9a8"/><ellipse cx="32" cy="28" rx="3.6" ry="2.8" fill="#2f2018"/><circle cx="25" cy="22" r="3.2" fill="#2f2018"/><circle cx="26.2" cy="20.8" r="1.1" fill="#fff"/><circle cx="39" cy="22" r="3.2" fill="#2f2018"/><circle cx="40.2" cy="20.8" r="1.1" fill="#fff"/><path d="M32 31 v3.2 M32 34.2 q-3 3 -6 1.2 M32 34.2 q3 3 6 1.2" stroke="#2f2018" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="37" rx="2.4" ry="2.1" fill="#ff8a9a"/></svg>',
-slime: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="22" ry="4.5" fill="rgba(0,0,0,.15)"/><path d="M10 50 q0 -32 22 -32 q22 0 22 32 q0 6 -6 6 h-32 q-6 0 -6 -6 z" fill="#5fd068" stroke="#3ba84f" stroke-width="2.5"/><ellipse cx="22" cy="30" rx="6" ry="4" fill="#fff" opacity=".45" transform="rotate(-25 22 30)"/><circle cx="24" cy="37" r="4" fill="#fff"/><circle cx="40" cy="37" r="4" fill="#fff"/><circle cx="25" cy="37.5" r="2.2" fill="#1c3a1f"/><circle cx="41" cy="37.5" r="2.2" fill="#1c3a1f"/><path d="M27 46 q5 4 10 0" stroke="#1c3a1f" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="44" rx="3.5" ry="2" fill="#ff9aa8" opacity=".7"/><ellipse cx="47" cy="44" rx="3.5" ry="2" fill="#ff9aa8" opacity=".7"/></svg>',
-ghost: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="18" ry="4" fill="rgba(0,0,0,.15)"/><path d="M12 55 V30 q0 -21 20 -21 q20 0 20 21 v25 l-6.5 -5.5 l-6.5 5.5 l-7 -5.5 l-7 5.5 l-6.5 -5.5 z" fill="#cdb9ff" stroke="#9d84e8" stroke-width="2.2"/><circle cx="24" cy="29" r="4" fill="#2b2350"/><circle cx="40" cy="29" r="4" fill="#2b2350"/><circle cx="25.4" cy="27.6" r="1.4" fill="#fff"/><circle cx="41.4" cy="27.6" r="1.4" fill="#fff"/><ellipse cx="32" cy="40" rx="4.5" ry="3.6" fill="#2b2350"/><ellipse cx="17" cy="37" rx="3.5" ry="2" fill="#ffb3d1" opacity=".8"/><ellipse cx="47" cy="37" rx="3.5" ry="2" fill="#ffb3d1" opacity=".8"/></svg>',
-fish: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="14" ry="3" fill="rgba(0,0,0,.12)"/><ellipse cx="30" cy="33" rx="21" ry="13" fill="#5ec8f2"/><path d="M48 33 l14 -11 v22 z" fill="#3aa6d8"/><path d="M24 21 q5 -9 12 -7 q-7 3 -8 9 z" fill="#3aa6d8"/><path d="M26 45 q4 6 10 5 q-6 -2 -7 -6 z" fill="#3aa6d8"/><circle cx="19" cy="30" r="3.4" fill="#12324a"/><circle cx="20.2" cy="28.6" r="1.2" fill="#fff"/><path d="M13 36 q4 3 8 0" stroke="#2b8fb8" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M28 24 q6 9 0 18 M36 22 q6 11 0 22" stroke="#9fe4ff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/></svg>',
-coin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="15" ry="3" fill="rgba(0,0,0,.12)"/><circle cx="32" cy="32" r="24" fill="#ffb703" stroke="#d98f00" stroke-width="3"/><circle cx="32" cy="32" r="17" fill="#ffd45e"/><path d="M32 20 l3.8 7.7 8.5 1.2 -6.2 6 1.5 8.5 -7.6 -4 -7.6 4 1.5 -8.5 -6.2 -6 8.5 -1.2 z" fill="#ffb703"/><path d="M20 22 q4 -6 10 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>',
-star: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="12" ry="3" fill="rgba(0,0,0,.12)"/><path d="M32 8 l7.4 15.2 16.6 2.4 -12 11.7 2.8 16.6 -14.8 -7.8 -14.8 7.8 2.8 -16.6 -12 -11.7 16.6 -2.4 z" fill="#ffd23f" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="30" r="2.2" fill="#2b1a0e"/><circle cx="38" cy="30" r="2.2" fill="#2b1a0e"/><path d="M27 37 q5 4 10 0" stroke="#2b1a0e" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
-gem: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="13" ry="3" fill="rgba(0,0,0,.12)"/><path d="M18 14 h28 l10 13 -24 26 -24 -26 z" fill="#4fd6e8"/><path d="M18 14 l14 13 l14 -13 z" fill="#9beef7"/><path d="M8 27 h48 l-24 26 z" fill="#35b6cc"/><path d="M22 27 h20 l-10 26 z" fill="#7fe3f0"/><path d="M18 14 h28 l10 13 -24 26 -24 -26 z" fill="none" stroke="#1f8fa6" stroke-width="2.4" stroke-linejoin="round"/></svg>',
-heart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 56 C8 38 6 22 18 14 C25 10 30 14 32 19 C34 14 39 10 46 14 C58 22 56 38 32 56 z" fill="#ff5a6e" stroke="#d63a52" stroke-width="3"/><path d="M20 20 q4 -4 8 -2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/></svg>'
-};
+const SVG = {"cat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"17\" ry=\"4\" fill=\"rgba(0,0,0,.15)\"/><path d=\"M46 42 q14 -3 12 -17\" fill=\"none\" stroke=\"#e8892b\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"46\" rx=\"15\" ry=\"12\" fill=\"#f29b38\"/><ellipse cx=\"32\" cy=\"49\" rx=\"8\" ry=\"7\" fill=\"#fff0d8\"/><path d=\"M18 22 L16 6 L31 14 Z\" fill=\"#f5a544\"/><path d=\"M46 22 L48 6 L33 14 Z\" fill=\"#f5a544\"/><path d=\"M20.5 19 L19.5 10.5 L27 14.5 Z\" fill=\"#ffb7c2\"/><path d=\"M43.5 19 L44.5 10.5 L37 14.5 Z\" fill=\"#ffb7c2\"/><ellipse cx=\"32\" cy=\"25\" rx=\"17\" ry=\"14.5\" fill=\"#f8ad4c\"/><path d=\"M32 11.5 v5 M26 12.5 v4 M38 12.5 v4\" stroke=\"#e08a2a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"25\" r=\"3.4\" fill=\"#2b1a0e\"/><circle cx=\"26.2\" cy=\"23.6\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"39\" cy=\"25\" r=\"3.4\" fill=\"#2b1a0e\"/><circle cx=\"40.2\" cy=\"23.6\" r=\"1.2\" fill=\"#fff\"/><ellipse cx=\"19.5\" cy=\"30\" rx=\"3.4\" ry=\"2\" fill=\"#ff9aa8\" opacity=\".75\"/><ellipse cx=\"44.5\" cy=\"30\" rx=\"3.4\" ry=\"2\" fill=\"#ff9aa8\" opacity=\".75\"/><path d=\"M29.6 29.6 h4.8 l-2.4 2.6 z\" fill=\"#ff7f8f\"/><path d=\"M32 32.2 q-3 3 -6 1.4 M32 32.2 q3 3 6 1.4\" stroke=\"#8a4a1a\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M11 26 l-6 -2 M11 30 l-6 0 M53 26 l6 -2 M53 30 l6 0\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".9\"/><\/svg>", "dog": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"17\" ry=\"4\" fill=\"rgba(0,0,0,.15)\"/><ellipse cx=\"32\" cy=\"46\" rx=\"15\" ry=\"12\" fill=\"#9a6b4a\"/><ellipse cx=\"32\" cy=\"49\" rx=\"8\" ry=\"7\" fill=\"#e8c9a8\"/><path d=\"M17 19 q-11 5 -9 21 q9 -3 11 -12 z\" fill=\"#7a4f34\"/><path d=\"M47 19 q11 5 9 21 q-9 -3 -11 -12 z\" fill=\"#7a4f34\"/><ellipse cx=\"32\" cy=\"24\" rx=\"16\" ry=\"14.5\" fill=\"#a8744f\"/><ellipse cx=\"32\" cy=\"31\" rx=\"9\" ry=\"7\" fill=\"#e8c9a8\"/><ellipse cx=\"32\" cy=\"28\" rx=\"3.6\" ry=\"2.8\" fill=\"#2f2018\"/><circle cx=\"25\" cy=\"22\" r=\"3.2\" fill=\"#2f2018\"/><circle cx=\"26.2\" cy=\"20.8\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"39\" cy=\"22\" r=\"3.2\" fill=\"#2f2018\"/><circle cx=\"40.2\" cy=\"20.8\" r=\"1.1\" fill=\"#fff\"/><path d=\"M32 31 v3.2 M32 34.2 q-3 3 -6 1.2 M32 34.2 q3 3 6 1.2\" stroke=\"#2f2018\" stroke-width=\"1.7\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"37\" rx=\"2.4\" ry=\"2.1\" fill=\"#ff8a9a\"/><\/svg>", "fish": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"14\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><ellipse cx=\"30\" cy=\"33\" rx=\"21\" ry=\"13\" fill=\"#5ec8f2\"/><path d=\"M48 33 l14 -11 v22 z\" fill=\"#3aa6d8\"/><path d=\"M24 21 q5 -9 12 -7 q-7 3 -8 9 z\" fill=\"#3aa6d8\"/><path d=\"M26 45 q4 6 10 5 q-6 -2 -7 -6 z\" fill=\"#3aa6d8\"/><circle cx=\"19\" cy=\"30\" r=\"3.4\" fill=\"#12324a\"/><circle cx=\"20.2\" cy=\"28.6\" r=\"1.2\" fill=\"#fff\"/><path d=\"M13 36 q4 3 8 0\" stroke=\"#2b8fb8\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M28 24 q6 9 0 18 M36 22 q6 11 0 22\" stroke=\"#9fe4ff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" opacity=\".85\"/><\/svg>", "rock": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M10 48 L18 22 L34 12 L52 22 L56 44 L44 54 L20 54 Z\" fill=\"#9aa3b5\" stroke=\"#6d7688\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M22 24 L34 16 L44 24\" fill=\"none\" stroke=\"#cbd2df\" stroke-width=\"3\" stroke-linecap=\"round\"/><\/svg>", "heart": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M32 56 C8 38 6 22 18 14 C25 10 30 14 32 19 C34 14 39 10 46 14 C58 22 56 38 32 56 z\" fill=\"#ff5a6e\" stroke=\"#d63a52\" stroke-width=\"3\"/><path d=\"M20 20 q4 -4 8 -2\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".65\"/><\/svg>", "star": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"12\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M32 8 l7.4 15.2 16.6 2.4 -12 11.7 2.8 16.6 -14.8 -7.8 -14.8 7.8 2.8 -16.6 -12 -11.7 16.6 -2.4 z\" fill=\"#ffd23f\" stroke=\"#e0a800\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"26\" cy=\"30\" r=\"2.2\" fill=\"#2b1a0e\"/><circle cx=\"38\" cy=\"30\" r=\"2.2\" fill=\"#2b1a0e\"/><path d=\"M27 37 q5 4 10 0\" stroke=\"#2b1a0e\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><\/svg>", "coin": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"15\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><circle cx=\"32\" cy=\"32\" r=\"24\" fill=\"#ffb703\" stroke=\"#d98f00\" stroke-width=\"3\"/><circle cx=\"32\" cy=\"32\" r=\"17\" fill=\"#ffd45e\"/><path d=\"M32 20 l3.8 7.7 8.5 1.2 -6.2 6 1.5 8.5 -7.6 -4 -7.6 4 1.5 -8.5 -6.2 -6 8.5 -1.2 z\" fill=\"#ffb703\"/><path d=\"M20 22 q4 -6 10 -8\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".7\"/><\/svg>", "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M16 58 V10\" stroke=\"#b8c0d0\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M18 12 q14 -6 28 2 q-14 8 -28 2 z\" fill=\"#ff5a6e\"/><circle cx=\"16\" cy=\"9\" r=\"4.5\" fill=\"#ffd166\"/><\/svg>", "basket": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M8 24 h48 l-6 30 q-1 4 -5 4 h-26 q-4 0 -5 -4 z\" fill=\"#d99a4e\" stroke=\"#a86f2c\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"20\" width=\"52\" height=\"9\" rx=\"4.5\" fill=\"#e8b165\" stroke=\"#a86f2c\" stroke-width=\"2.5\"/><path d=\"M18 30 l2 24 M26 30 l1 26 M38 30 l-1 26 M46 30 l-2 24\" stroke=\"#b98336\" stroke-width=\"2.4\" opacity=\".8\"/><path d=\"M20 30 h24 l-2 12 h-20 z\" fill=\"#c78c3c\" opacity=\".55\"/><\/svg>", "gem": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"59\" rx=\"13\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M18 14 h28 l10 13 -24 26 -24 -26 z\" fill=\"#4fd6e8\"/><path d=\"M18 14 l14 13 l14 -13 z\" fill=\"#9beef7\"/><path d=\"M8 27 h48 l-24 26 z\" fill=\"#35b6cc\"/><path d=\"M22 27 h20 l-10 26 z\" fill=\"#7fe3f0\"/><path d=\"M18 14 h28 l10 13 -24 26 -24 -26 z\" fill=\"none\" stroke=\"#1f8fa6\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><\/svg>", "apple": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M32 18 q2 -8 8 -10 q1 7 -6 11\" fill=\"none\" stroke=\"#6b4423\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M40 16 q10 -6 14 2 q-9 4 -14 -2z\" fill=\"#4dbb4d\"/><path d=\"M32 19 C14 13 8 28 12 42 C15 53 24 58 32 55 C40 58 49 53 52 42 C56 28 50 13 32 19 Z\" fill=\"#ff4d4d\" stroke=\"#cc2f3a\" stroke-width=\"2.5\"/><ellipse cx=\"22\" cy=\"30\" rx=\"5\" ry=\"8\" fill=\"#fff\" opacity=\".35\" transform=\"rotate(20 22 30)\"/><\/svg>", "bomb": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M38 18 q6 -6 12 -4\" fill=\"none\" stroke=\"#8a5a3c\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"52\" cy=\"13\" r=\"5\" fill=\"#ffb703\"/><circle cx=\"52\" cy=\"13\" r=\"2.2\" fill=\"#fff3b0\"/><circle cx=\"30\" cy=\"38\" r=\"21\" fill=\"#3a3f52\" stroke=\"#23262f\" stroke-width=\"3\"/><ellipse cx=\"22\" cy=\"30\" rx=\"5\" ry=\"8\" fill=\"#fff\" opacity=\".28\" transform=\"rotate(20 22 30)\"/><rect x=\"40\" y=\"14\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#3a3f52\" stroke=\"#23262f\" stroke-width=\"2.5\" transform=\"rotate(35 45 19)\"/><\/svg>"};
 const IMG = {};
 for (const k in SVG) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG[k]); IMG[k] = im; }
 
@@ -311,7 +300,7 @@ function rr(x, y, w, h, r) {
   ctx.closePath();
 }
 function txt(s, x, y, size, color, align, weight) {
-  ctx.font = (weight || 800) + ' ' + size + 'px "Segoe UI", system-ui, sans-serif';
+  ctx.font = (weight || 800) + ' ' + size + 'px ' + FONT;
   ctx.textAlign = align || 'center';
   ctx.textBaseline = 'middle';
   if (color) { ctx.fillStyle = color; ctx.fillText(s, x, y); }
@@ -532,8 +521,8 @@ function drawWorld() {
 }
 
 function pill(x, y, w, h) {
-  ctx.fillStyle = 'rgba(12,18,36,.42)';
-  rr(x, y, w, h, h / 2); ctx.fill();
+  ctx.fillStyle = (UI.panel || 'rgba(12,18,36,.42)');
+  rr(x, y, w, h, UI.radius == null ? h / 2 : Math.min(UI.radius, h / 2)); ctx.fill(); if (UI.border) { ctx.strokeStyle = UI.border; ctx.lineWidth = 2; ctx.stroke(); }
 }
 
 function drawHUD() {
@@ -561,7 +550,7 @@ function drawHUD() {
 
   // подсказка внизу
   if (CFG.hint && S.mode === 'play') {
-    ctx.font = '600 14px "Segoe UI", system-ui, sans-serif';
+    ctx.font = '600 14px ' + FONT;
     const tw = ctx.measureText(CFG.hint).width + 28;
     pill(W / 2 - tw / 2, H - 42, tw, 28);
     txt(CFG.hint, W / 2, H - 27, 14, 'rgba(255,255,255,.92)', 'center', 600);
@@ -584,16 +573,16 @@ function drawOverlay() {
   if (S.mode === 'start') {
     const bob = Math.sin(S.t * 3) * 8;
     let ts = 62;
-    ctx.font = '900 ' + ts + 'px "Segoe UI", system-ui, sans-serif';
-    while (ts > 28 && ctx.measureText(CFG.title).width > 840) { ts -= 4; ctx.font = '900 ' + ts + 'px "Segoe UI", system-ui, sans-serif'; }
+    ctx.font = '900 ' + ts + 'px ' + FONT;
+    while (ts > 28 && ctx.measureText(CFG.title).width > 840) { ts -= 4; ctx.font = '900 ' + ts + 'px ' + FONT; }
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
-    txt(CFG.title, W / 2, 132, ts, '#fff', 'center', 900);
+    txt(CFG.title, W / 2, 132, ts, UI.titleColor || '#fff', 'center', 900);
     ctx.restore();
     if (CFG.tagline) {
       let gs = 22;
-      ctx.font = '600 ' + gs + 'px "Segoe UI", system-ui, sans-serif';
-      while (gs > 14 && ctx.measureText(CFG.tagline).width > 840) { gs -= 2; ctx.font = '600 ' + gs + 'px "Segoe UI", system-ui, sans-serif'; }
+      ctx.font = '600 ' + gs + 'px ' + FONT;
+      while (gs > 14 && ctx.measureText(CFG.tagline).width > 840) { gs -= 2; ctx.font = '600 ' + gs + 'px ' + FONT; }
       txt(CFG.tagline, W / 2, 190, gs, 'rgba(255,255,255,.95)', 'center', 600);
     }
     spr(CFG.hero.sprite, W / 2, 350 + bob, 132, false, Math.sin(S.t * 2) * 0.04);
@@ -604,7 +593,7 @@ function drawOverlay() {
     ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(-gw / 2, -gh / 2 + 5, gw, gh, 31); ctx.fill();
     ctx.fillStyle = T.accent; rr(-gw / 2, -gh / 2, gw, gh, 31); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(-gw / 2 + 8, -gh / 2 + 5, gw - 16, gh / 2 - 4, 20); ctx.fill();
-    txt('ИГРАТЬ', 0, 2, 28, '#231a00', 'center', 900);
+    txt('ИГРАТЬ', 0, 2, 28, (UI.btnText || '#231a00'), 'center', 900);
     ctx.restore();
     txt('Пробел · Enter · клик · коснись экрана', W / 2, 462, 17, 'rgba(255,255,255,.9)', 'center', 600);
     txt('← → или A / D — бег · Пробел / ↑ — прыжок', W / 2, 494, 15, 'rgba(255,255,255,.7)', 'center', 600);
@@ -631,17 +620,65 @@ function drawOverlay() {
     const pulse = 1 + Math.sin(S.t * 5) * 0.04;
     ctx.save(); ctx.translate(W / 2, 486); ctx.scale(pulse, pulse);
     ctx.fillStyle = T.accent; rr(-150, -26, 300, 52, 26); ctx.fill();
-    txt('ИГРАТЬ СНОВА', 0, 1, 22, '#231a00', 'center', 900);
+    txt('ИГРАТЬ СНОВА', 0, 1, 22, (UI.btnText || '#231a00'), 'center', 900);
     ctx.restore();
   }
+}
+
+
+// ---------- скин: погода и декор поверх сцены ----------
+const WX_RND = rng((CFG.seed || 1) + 77);
+const WX = []; for (let i = 0; i < 44; i++) WX.push({ x: WX_RND() * W, y: WX_RND() * H, s: 0.5 + WX_RND() * 1.1, p: WX_RND() * 6.28, v: 0.4 + WX_RND() * 0.8 });
+function drawWeather() {
+  const k = T.weather; if (!k || k === 'none') return;
+  ctx.save();
+  for (let i = 0; i < WX.length; i++) {
+    const w = WX[i];
+    const dy = S.t * 60 * w.v * (k === 'bubbles' ? -0.7 : 1);
+    let y = (w.y + dy) % (H + 40); if (y < 0) y += H + 40;
+    const x = ((w.x + Math.sin(S.t * 0.8 + w.p) * 26) % W + W) % W;
+    ctx.globalAlpha = 0.55;
+    if (k === 'snow') { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 2.2 * w.s, 0, 6.283); ctx.fill(); }
+    else if (k === 'leaves') { ctx.fillStyle = ['#e2923b', '#d3642a', '#ffd166'][i % 3]; ctx.beginPath(); ctx.ellipse(x, y, 4.5 * w.s, 2.4 * w.s, w.p + S.t * 0.7, 0, 6.283); ctx.fill(); }
+    else if (k === 'petals') { ctx.fillStyle = '#ffd1ec'; ctx.beginPath(); ctx.arc(x, y, 2.6 * w.s, 0, 6.283); ctx.fill(); }
+    else if (k === 'sparkles') { ctx.fillStyle = '#fff3a8'; ctx.beginPath(); ctx.arc(x, y, 2.6 * w.s, 0, 6.283); ctx.fill(); }
+    else if (k === 'bubbles') { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, 4.2 * w.s, 0, 6.283); ctx.stroke(); }
+    else if (k === 'stars') { ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.35 + 0.4 * Math.sin(S.t * 2 + w.p); ctx.fillRect(x, y, 2 * w.s, 2 * w.s); }
+  }
+  ctx.restore();
+}
+function drawSkinFx() {
+  const ov = UI.overlay || 'vignette';
+  if (ov === 'scanlines') {
+    ctx.save(); ctx.globalAlpha = 0.09; ctx.fillStyle = '#000';
+    for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 2);
+    ctx.restore();
+  } else if (ov === 'neon') {
+    ctx.save(); ctx.globalAlpha = 0.14; ctx.strokeStyle = '#7cf5ff'; ctx.lineWidth = 1;
+    for (let x = -H; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H * 0.55, 0); ctx.stroke(); }
+    for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.restore();
+  } else if (ov === 'paper') {
+    ctx.save(); ctx.globalAlpha = 0.08; ctx.fillStyle = '#3a2c1c';
+    const pr = rng((CFG.seed || 1) + 91);
+    for (let i = 0; i < 160; i++) { ctx.beginPath(); ctx.arc(pr() * W, pr() * H, 1 + pr() * 2.2, 0, 6.283); ctx.fill(); }
+    ctx.restore();
+  } else if (ov === 'frame') {
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3; ctx.strokeRect(10, 10, W - 20, H - 20); ctx.restore();
+  }
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.85);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, ov === 'neon' ? 'rgba(30,0,60,.45)' : 'rgba(0,0,0,.26)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }
 
 function render() {
   ctx.clearRect(0, 0, W, H);
   drawBackground();
+  drawWeather();
   drawWorld();
   drawHUD();
   drawOverlay();
+  drawSkinFx();
 }
 
 // ---------- главный цикл ----------

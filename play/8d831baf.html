@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Весёлый арканоид — играть</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧱</text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#101521;color:#fff}
+.bar{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;background:linear-gradient(90deg,#171e2d 0,color-mix(in srgb,var(--c1) 32%,#171e2d) 100%);border-bottom:3px solid var(--c1);z-index:2}
+.bar a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,var(--c1),var(--c2));text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.bar h1{margin:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .g{margin-left:auto;font-size:13px;color:var(--c2);white-space:nowrap;font-weight:700}
+iframe{position:fixed;top:52px;left:0;right:0;bottom:30px;width:100%;height:calc(100% - 82px);border:0;background:#0b0f1a;display:block;outline:none}
+.tip{position:fixed;left:0;right:0;bottom:0;height:30px;line-height:30px;text-align:center;color:var(--c2);font-size:12px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;background:#131a28}
+@media (max-width:600px){.bar h1{font-size:15px}.bar .g{display:none}}
+</style>
+</head>
+<body style="--c1:#0e7490;--c2:#7ee8f7">
+<div class="bar"><a href="../index.html">← Все игры</a><h1>Весёлый арканоид</h1><span class="g">🧱 Арканоид</span></div>
+<iframe id="gf" src="../games/8d831baf.html" allow="autoplay; fullscreen" title="Весёлый арканоид" tabindex="0"></iframe>
+<div class="tip">Управляй ракеткой мышкой</div>
+<script>
+var gf=document.getElementById('gf');
+function focusGame(){try{gf.focus();}catch(e){}}
+gf.addEventListener('load', focusGame);
+document.addEventListener('pointerdown', function(e){ if(e.target!==gf) focusGame(); });
+window.addEventListener('keydown', function(e){ if(document.activeElement!==gf && !e.metaKey && !e.ctrlKey && !e.altKey) focusGame(); });
+focusGame();
+</script>
+</body>
+</html>
