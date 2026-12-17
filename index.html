@@ -13,8 +13,8 @@ header{max-width:1120px;margin:0 auto;padding:42px 20px 8px;text-align:center}
 h1{margin:0 0 10px;font-size:clamp(30px,6vw,52px);line-height:1.05;letter-spacing:-.02em}
 h1 span{background:linear-gradient(90deg,#ff7a59,#ffb347,#4cc38a,#3d8bfd);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{margin:0 auto;max-width:660px;font-size:clamp(15px,2.3vw,19px);color:#4b5568;line-height:1.4}
-.legend{{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto 0;max-width:900px}}
-.legend span{{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#fff;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.75);box-shadow:0 3px 8px rgba(30,50,90,.14);text-shadow:0 1px 1px rgba(0,0,0,.25)}}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto 0;max-width:900px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#fff;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.75);box-shadow:0 3px 8px rgba(30,50,90,.14);text-shadow:0 1px 1px rgba(0,0,0,.25)}
 main{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
 .card{--c1:#2f7cf6;--c2:#8ad8ff;position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border-radius:24px;overflow:hidden;border:3px solid var(--c1);box-shadow:0 12px 28px rgba(25,45,85,.12);transition:transform .18s ease,box-shadow .18s ease}
@@ -23,6 +23,7 @@ main{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
 .cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
 .card:hover .cover img{transform:scale(1.04)}
 .badge{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 10px rgba(0,0,0,.18);text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.agebadge{position:absolute;right:12px;top:12px;background:rgba(12,18,36,.78);color:#fff;font-size:13px;font-weight:900;padding:5px 10px;border-radius:999px;border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 10px rgba(0,0,0,.18)}
 .corner{position:absolute;width:46px;height:46px;pointer-events:none;opacity:.95}
 .corner.c1{right:0;bottom:0;background:linear-gradient(135deg,transparent 48%,var(--c1) 48%);border-bottom-right-radius:0}
 .corner.c2{left:0;bottom:0;background:linear-gradient(45deg,transparent 48%,var(--c2) 48%);opacity:.8}
@@ -40,28 +41,28 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
 <header>
   <h1>🎮 Игры <span>по описанию</span></h1>
   <p class="sub">Игры разных жанров, придуманные словами и собранные ИИ. Включи звук, нажми «Играть» — и вперёд! На телефоне и на компьютере.</p>
-  <div class="legend"><span style="--c1:#7c3aed;--c2:#ffd166">📖 Сказка</span><span style="--c1:#ff7a50;--c2:#ffc27a">🐱 Платформер</span><span style="--c1:#1a8f43;--c2:#b4ef5a">🐍 Змейка</span><span style="--c1:#d63384;--c2:#ffb8dc">🃏 Найди пару</span><span style="--c1:#d97706;--c2:#ffe066">🔢 2048</span><span style="--c1:#0e8fa8;--c2:#8ee0fb">🫧 Пузыри</span><span style="--c1:#a8552b;--c2:#f7c15c">🌀 Лабиринт</span><span style="--c1:#6d28d9;--c2:#cdbfff">🐰 Прыжки вверх</span><span style="--c1:#0e7490;--c2:#7ee8f7">🧱 Арканоид</span><span style="--c1:#6d4bd8;--c2:#c0adff">🦊 Викторина</span><span style="--c1:#1f9d55;--c2:#9be7b4">🍎 Поймай</span><span style="--c1:#2f7cf6;--c2:#8ad8ff">🚀 Раннер</span></div>
+  <div class="legend"><span style="--c1:#7c3aed;--c2:#ffd166">📖 Сказка</span><span style="--c1:#ff7a50;--c2:#ffc27a">🦀 Платформер</span><span style="--c1:#1a8f43;--c2:#b4ef5a">🐍 Змейка</span><span style="--c1:#d63384;--c2:#ffb8dc">🃏 Найди пару</span><span style="--c1:#d97706;--c2:#ffe066">🔢 2048</span><span style="--c1:#0e8fa8;--c2:#8ee0fb">🫧 Пузыри</span><span style="--c1:#a8552b;--c2:#f7c15c">🌀 Лабиринт</span><span style="--c1:#6d28d9;--c2:#cdbfff">🐰 Прыжки вверх</span><span style="--c1:#0e7490;--c2:#7ee8f7">🧱 Арканоид</span><span style="--c1:#6d4bd8;--c2:#c0adff">🦊 Викторина</span><span style="--c1:#1f9d55;--c2:#9be7b4">🍎 Поймай</span><span style="--c1:#2f7cf6;--c2:#8ad8ff">🏃 Раннер</span><span style="--c1:#e11d48;--c2:#ffb4c0">🏎️ Гонки</span><span style="--c1:#4f46e5;--c2:#a5b4fc">🚀 Леталки</span></div>
 </header>
 <main>
   <div class="grid">
       <a class="card g-tale" style="--c1:#7c3aed;--c2:#ffd166" href="tale/index.html">
-        <div class="cover"><img loading="lazy" src="covers/tale.jpg" alt="Сказка бабушки Агафьи"><span class="badge">📖 Сказка</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/tale.jpg" alt="Сказка Алёны"><span class="badge">📖 Сказка</span><span class="agebadge">7+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
-          <h3>Сказка бабушки Агафьи</h3>
-          <p>Квест-сказка с голосом: помоги лисёнку Рыжику найти звёздочку</p>
+          <h3>Сказка Алёны</h3>
+          <p>Квест-сказка с голосом для 7 лет: помоги совёнку Уле зажечь звёзды</p>
           <span class="btn">Играть ▶</span>
         </div>
       </a>
       <a class="card g-platformer" style="--c1:#ff7a50;--c2:#ffc27a" href="play/11d0c45d.html">
-        <div class="cover"><img loading="lazy" src="covers/11d0c45d.jpg" alt="Кот и рыба"><span class="badge">🐱 Платформер</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/11d0c45d.jpg" alt="Краб и рыба"><span class="badge">🦀 Платформер</span><span class="agebadge">5+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
-          <h3>Кот и рыба</h3>
+          <h3>Краб и рыба</h3>
           <p>Собери всю рыбу и убеги от собак</p>
           <span class="btn">Играть ▶</span>
         </div>
       </a>
       <a class="card g-snake" style="--c1:#1a8f43;--c2:#b4ef5a" href="play/1d7cd159.html">
-        <div class="cover"><img loading="lazy" src="covers/1d7cd159.jpg" alt="Змейка в лесу"><span class="badge">🐍 Змейка</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/1d7cd159.jpg" alt="Змейка в лесу"><span class="badge">🐍 Змейка</span><span class="agebadge">5+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Змейка в лесу</h3>
           <p>Собери 12 яблок в лесу</p>
@@ -69,7 +70,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-memory" style="--c1:#d63384;--c2:#ffb8dc" href="play/92f7bbb1.html">
-        <div class="cover"><img loading="lazy" src="covers/92f7bbb1.jpg" alt="Найди пару: зверята"><span class="badge">🃏 Найди пару</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/92f7bbb1.jpg" alt="Найди пару: зверята"><span class="badge">🃏 Найди пару</span><span class="agebadge">4+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Найди пару: зверята</h3>
           <p>Открой все карточки и найди пары зверят</p>
@@ -77,7 +78,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-g2048" style="--c1:#d97706;--c2:#ffe066" href="play/445770e6.html">
-        <div class="cover"><img loading="lazy" src="covers/445770e6.jpg" alt="Неоновая 2048"><span class="badge">🔢 2048</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/445770e6.jpg" alt="Неоновая 2048"><span class="badge">🔢 2048</span><span class="agebadge">8+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Неоновая 2048</h3>
           <p>Складывай одинаковые числа и собери плитку 256</p>
@@ -85,7 +86,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-bubbles" style="--c1:#0e8fa8;--c2:#8ee0fb" href="play/85f2caea.html">
-        <div class="cover"><img loading="lazy" src="covers/85f2caea.jpg" alt="Подводные пузыри"><span class="badge">🫧 Пузыри</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/85f2caea.jpg" alt="Подводные пузыри"><span class="badge">🫧 Пузыри</span><span class="agebadge">5+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Подводные пузыри</h3>
           <p>Лопай пузыри с рыбками, избегай камней</p>
@@ -93,7 +94,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-maze" style="--c1:#a8552b;--c2:#f7c15c" href="play/24e1c2f3.html">
-        <div class="cover"><img loading="lazy" src="covers/24e1c2f3.jpg" alt="Лабиринт лисёнка"><span class="badge">🌀 Лабиринт</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/24e1c2f3.jpg" alt="Лабиринт лисёнка"><span class="badge">🌀 Лабиринт</span><span class="agebadge">5+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Лабиринт лисёнка</h3>
           <p>Проведи лисёнка по лабиринту и собери звёзды</p>
@@ -101,7 +102,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-jumper" style="--c1:#6d28d9;--c2:#cdbfff" href="play/2f970581.html">
-        <div class="cover"><img loading="lazy" src="covers/2f970581.jpg" alt="Зайка прыгает по облакам"><span class="badge">🐰 Прыжки вверх</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/2f970581.jpg" alt="Зайка прыгает по облакам"><span class="badge">🐰 Прыжки вверх</span><span class="agebadge">5+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Зайка прыгает по облакам</h3>
           <p>Прыгай по облакам и собирай бонусы</p>
@@ -109,7 +110,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-breakout" style="--c1:#0e7490;--c2:#7ee8f7" href="play/8d831baf.html">
-        <div class="cover"><img loading="lazy" src="covers/8d831baf.jpg" alt="Весёлый арканоид"><span class="badge">🧱 Арканоид</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/8d831baf.jpg" alt="Весёлый арканоид"><span class="badge">🧱 Арканоид</span><span class="agebadge">6+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Весёлый арканоид</h3>
           <p>Разбей все разноцветные кирпичи мячом</p>
@@ -117,7 +118,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-quiz" style="--c1:#6d4bd8;--c2:#c0adff" href="play/57928c87.html">
-        <div class="cover"><img loading="lazy" src="covers/57928c87.jpg" alt="Викторина про животных"><span class="badge">🦊 Викторина</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/57928c87.jpg" alt="Викторина про животных"><span class="badge">🦊 Викторина</span><span class="agebadge">7+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Викторина про животных</h3>
           <p>Угадай животное и узнай о нём интересное!</p>
@@ -125,7 +126,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-catcher" style="--c1:#1f9d55;--c2:#9be7b4" href="play/61f08dbc.html">
-        <div class="cover"><img loading="lazy" src="covers/61f08dbc.jpg" alt="Поймай яблоки"><span class="badge">🍎 Поймай</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/61f08dbc.jpg" alt="Поймай яблоки"><span class="badge">🍎 Поймай</span><span class="agebadge">5+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Поймай яблоки</h3>
           <p>Поймай 12 яблок и не задень бомбы</p>
@@ -133,16 +134,32 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 44px;text-align:center;colo
         </div>
       </a>
       <a class="card g-runner" style="--c1:#2f7cf6;--c2:#8ad8ff" href="play/045b89b6.html">
-        <div class="cover"><img loading="lazy" src="covers/045b89b6.jpg" alt="Космический бег"><span class="badge">🚀 Раннер</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="cover"><img loading="lazy" src="covers/045b89b6.jpg" alt="Космический бег"><span class="badge">🏃 Раннер</span><span class="agebadge">5+</span><span class="corner c1"></span><span class="corner c2"></span></div>
         <div class="body">
           <h3>Космический бег</h3>
           <p>Пробеги 300 метров, собирая звёзды</p>
           <span class="btn">Играть ▶</span>
         </div>
       </a>
+      <a class="card g-racing" style="--c1:#e11d48;--c2:#ffb4c0" href="play/76875abb.html">
+        <div class="cover"><img loading="lazy" src="covers/76875abb.jpg" alt="Лесные гонки панды"><span class="badge">🏎️ Гонки</span><span class="agebadge">6+</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="body">
+          <h3>Лесные гонки панды</h3>
+          <p>Доезжай до финиша и собирай звёзды</p>
+          <span class="btn">Играть ▶</span>
+        </div>
+      </a>
+      <a class="card g-flyer" style="--c1:#4f46e5;--c2:#a5b4fc" href="play/90f71f0a.html">
+        <div class="cover"><img loading="lazy" src="covers/90f71f0a.jpg" alt="Космический полёт"><span class="badge">🚀 Леталки</span><span class="agebadge">6+</span><span class="corner c1"></span><span class="corner c2"></span></div>
+        <div class="body">
+          <h3>Космический полёт</h3>
+          <p>Пролети между камнями и собирай звёзды</p>
+          <span class="btn">Играть ▶</span>
+        </div>
+      </a>
   </div>
 </main>
-<footer>Сделано с ИИ · 12 игр · 12 жанров · играется на компьютере и телефоне</footer>
+<footer>Сделано с ИИ · 14 игр · 14 жанров · играется на компьютере и телефоне</footer>
 <script src="tel.js?v=0"></script>
 </body>
 </html>
