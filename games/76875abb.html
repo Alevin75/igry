@@ -367,7 +367,8 @@ function drawEnd(kind, lines, hero, head) {
 }
 
 
-const GOAL = Math.max(200, CFG.goal || 1200);         // метры до финиша
+const GOAL = Math.max(200, CFG.goal || 1500);         // метры до финиша одного этапа
+const LEVELS = Math.max(1, Math.min(6, CFG.levels || 4));   // этапов (уровней)
 const LIVES0 = Math.max(2, CFG.lives || 3);
 const BASE_SPD = CFG.speed || 430;                      // пикселей в секунду
 const PX_PER_M = 4;
@@ -378,11 +379,11 @@ const RIVAL_COLORS = ['#ff5a6e', '#ffb703', '#5ec8f2', '#8b5cf6', '#22c55e', '#f
 const ROCK = (CFG.rock && CFG.rock.sprite) || 'rock';
 const rnd = rng((CFG.seed || 1) + 11);
 
-let px, spd, scrollY, dist, lives, inv, objs, collected, touchL, touchR, dragX, spawnT, rockT, bonusT;
+let px, spd, scrollY, dist, lives, inv, objs, collected, level, baseD, touchL, touchR, dragX, spawnT, rockT, bonusT;
 
 function laneX(i) { return ROAD_X + LANE_W * (i + 0.5); }
 function reset() {
-  px = W / 2; spd = BASE_SPD; scrollY = 0; dist = 0; lives = LIVES0; inv = 0;
+  px = W / 2; spd = BASE_SPD; scrollY = 0; dist = 0; lives = LIVES0; inv = 0; level = 1; baseD = 0;
   objs = []; collected = 0; touchL = false; touchR = false; dragX = null;
   spawnT = 0.9; rockT = 1.4; bonusT = 0.5;
   G.score = 0; G.particles = []; G.popups = []; G.shake = 0;
@@ -432,7 +433,8 @@ function hitPlayer(o) {
 function update(dt) {
   G.t += dt; updateParticles(dt); G.shake = Math.max(0, G.shake - dt * 45);
   if (G.mode !== 'play') return;
-  spd = BASE_SPD * (1 + 0.22 * Math.min(1, dist / GOAL));
+  const lk = 1 + 0.12 * (level - 1);
+  spd = BASE_SPD * (1 + 0.2 * Math.min(1, Math.max(0, dist - baseD) / GOAL)) * lk;
   // руль: клавиши, кнопки на экране или палец/мышь
   let vx = 0;
   const kL = keys['ArrowLeft'] || keys['KeyA'] || touchL;
@@ -445,12 +447,18 @@ function update(dt) {
 
   scrollY += spd * dt;
   dist = scrollY / PX_PER_M;
-  if (dist >= GOAL) { endGame('win'); return; }
+  if (dist - baseD >= GOAL) {
+    if (level < LEVELS) {
+      baseD += GOAL; level++; G.score += 50;
+      popup(W / 2, 250, 'Уровень ' + level + ' / ' + LEVELS + '!');
+      snd.win();
+    } else { endGame('win'); return; }
+  }
   if (inv > 0) inv -= dt;
 
-  spawnT -= dt; if (spawnT <= 0) { spawnRival(); spawnT = 0.6 + rnd() * 0.65; }
-  rockT -= dt; if (rockT <= 0) { spawnRock(); rockT = 1.0 + rnd() * 1.1; }
-  bonusT -= dt; if (bonusT <= 0) { spawnBonus(); bonusT = 0.85 + rnd() * 0.8; }
+  spawnT -= dt; if (spawnT <= 0) { spawnRival(); spawnT = (0.62 + rnd() * 0.65) / lk; }
+  rockT -= dt; if (rockT <= 0) { spawnRock(); rockT = (1.0 + rnd() * 1.1) / lk; }
+  bonusT -= dt; if (bonusT <= 0) { spawnBonus(); bonusT = (0.85 + rnd() * 0.8) / lk; }
 
   for (let i = objs.length - 1; i >= 0; i--) {
     const o = objs[i];
@@ -560,11 +568,12 @@ function drawHUD() {
   const bx = W / 2 - 180, bw = 360;
   pill(bx, 10, bw, 46);
   ctx.fillStyle = 'rgba(255,255,255,.22)'; rr(bx + 18, 36, bw - 56, 10, 5); ctx.fill();
-  const pr = Math.max(0, Math.min(1, dist / GOAL));
+  const sd = Math.max(0, Math.min(GOAL, dist - baseD));
+  const pr = Math.max(0, Math.min(1, sd / GOAL));
   ctx.fillStyle = T.accent || '#ffd23f'; rr(bx + 18, 36, Math.max(10, (bw - 56) * pr), 10, 5); ctx.fill();
   sprC(CFG.hero.sprite, bx + 18 + (bw - 56) * pr, 41, 26);
   spr('flag', bx + bw - 26, 44, 30);
-  txt(Math.floor(Math.min(GOAL, dist)) + ' / ' + GOAL + ' м', W / 2, 23, 16, '#fff', 'center', 800);
+  txt('Ур. ' + level + '/' + LEVELS + ' · ' + Math.floor(sd) + ' / ' + GOAL + ' м', W / 2, 23, 16, '#fff', 'center', 800);
   // собранные бонусы
   pill(W - 176, 10, 162, 46);
   spr(CFG.bonus.sprite, W - 146, 42, 30);
@@ -581,10 +590,11 @@ function render() {
   ctx.restore();
   drawParticles();
   drawHUD();
+  const TOTAL = GOAL * LEVELS;
   if (G.mode === 'start') drawStart(CFG.hero.sprite, ['← → · A / D · кнопки ◀ ▶ · палец — руль',
-    'Доезжай до финиша: ' + GOAL + ' м · собирай ' + (CFG.bonus.name || 'звёзды') + ' · не врезайся!']);
-  else if (G.mode === 'win') drawEnd('win', ['Проехано: ' + GOAL + ' м · ' + (CFG.bonus.name || 'Бонусы') + ': ' + collected, 'Очки: ' + G.score], CFG.hero.sprite, 'ФИНИШ!');
-  else if (G.mode === 'lose') drawEnd('lose', ['Проехано: ' + Math.floor(dist) + ' из ' + GOAL + ' м', (CFG.bonus.name || 'Бонусы') + ': ' + collected + '   ·   Очки: ' + G.score], CFG.hero.sprite);
+    'Доезжай до финиша: ' + GOAL + ' м × ' + LEVELS + ' этапа · собирай ' + (CFG.bonus.name || 'звёзды') + ' · не врезайся!']);
+  else if (G.mode === 'win') drawEnd('win', ['Проехано: ' + TOTAL + ' м · ' + (CFG.bonus.name || 'Бонусы') + ': ' + collected, 'Очки: ' + G.score], CFG.hero.sprite, 'ФИНИШ!');
+  else if (G.mode === 'lose') drawEnd('lose', ['Проехано: ' + Math.floor(dist) + ' из ' + TOTAL + ' м · Ур. ' + level + '/' + LEVELS, (CFG.bonus.name || 'Бонусы') + ': ' + collected + '   ·   Очки: ' + G.score], CFG.hero.sprite);
   drawWeather();
   drawSkinFx();
 }
@@ -602,7 +612,7 @@ window.__ptrup = function () { dragX = null; };
 window.__start = startGame; window.__restart = restart;
 
 reset();
-window.__game = { state: G, dist: function () { return dist; }, lives: function () { return lives; }, collected: function () { return collected; } };
+window.__game = { state: G, dist: function () { return dist; }, level: function () { return level; }, lives: function () { return lives; }, collected: function () { return collected; } };
 let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;

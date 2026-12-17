@@ -36,7 +36,7 @@ ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 const T = CFG.theme;
 const UI = (T && T.ui) || {}; const FONT = UI.font || '"Segoe UI", system-ui, sans-serif';
 
-const SVG = {"cat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"17\" ry=\"4\" fill=\"rgba(0,0,0,.15)\"/><path d=\"M46 42 q14 -3 12 -17\" fill=\"none\" stroke=\"#e8892b\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"46\" rx=\"15\" ry=\"12\" fill=\"#f29b38\"/><ellipse cx=\"32\" cy=\"49\" rx=\"8\" ry=\"7\" fill=\"#fff0d8\"/><path d=\"M18 22 L16 6 L31 14 Z\" fill=\"#f5a544\"/><path d=\"M46 22 L48 6 L33 14 Z\" fill=\"#f5a544\"/><path d=\"M20.5 19 L19.5 10.5 L27 14.5 Z\" fill=\"#ffb7c2\"/><path d=\"M43.5 19 L44.5 10.5 L37 14.5 Z\" fill=\"#ffb7c2\"/><ellipse cx=\"32\" cy=\"25\" rx=\"17\" ry=\"14.5\" fill=\"#f8ad4c\"/><path d=\"M32 11.5 v5 M26 12.5 v4 M38 12.5 v4\" stroke=\"#e08a2a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"25\" r=\"3.4\" fill=\"#2b1a0e\"/><circle cx=\"26.2\" cy=\"23.6\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"39\" cy=\"25\" r=\"3.4\" fill=\"#2b1a0e\"/><circle cx=\"40.2\" cy=\"23.6\" r=\"1.2\" fill=\"#fff\"/><ellipse cx=\"19.5\" cy=\"30\" rx=\"3.4\" ry=\"2\" fill=\"#ff9aa8\" opacity=\".75\"/><ellipse cx=\"44.5\" cy=\"30\" rx=\"3.4\" ry=\"2\" fill=\"#ff9aa8\" opacity=\".75\"/><path d=\"M29.6 29.6 h4.8 l-2.4 2.6 z\" fill=\"#ff7f8f\"/><path d=\"M32 32.2 q-3 3 -6 1.4 M32 32.2 q3 3 6 1.4\" stroke=\"#8a4a1a\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M11 26 l-6 -2 M11 30 l-6 0 M53 26 l6 -2 M53 30 l6 0\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".9\"/><\/svg>", "apple": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M32 18 q2 -8 8 -10 q1 7 -6 11\" fill=\"none\" stroke=\"#6b4423\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M40 16 q10 -6 14 2 q-9 4 -14 -2z\" fill=\"#4dbb4d\"/><path d=\"M32 19 C14 13 8 28 12 42 C15 53 24 58 32 55 C40 58 49 53 52 42 C56 28 50 13 32 19 Z\" fill=\"#ff4d4d\" stroke=\"#cc2f3a\" stroke-width=\"2.5\"/><ellipse cx=\"22\" cy=\"30\" rx=\"5\" ry=\"8\" fill=\"#fff\" opacity=\".35\" transform=\"rotate(20 22 30)\"/><\/svg>", "bomb": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M38 18 q6 -6 12 -4\" fill=\"none\" stroke=\"#8a5a3c\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"52\" cy=\"13\" r=\"5\" fill=\"#ffb703\"/><circle cx=\"52\" cy=\"13\" r=\"2.2\" fill=\"#fff3b0\"/><circle cx=\"30\" cy=\"38\" r=\"21\" fill=\"#3a3f52\" stroke=\"#23262f\" stroke-width=\"3\"/><ellipse cx=\"22\" cy=\"30\" rx=\"5\" ry=\"8\" fill=\"#fff\" opacity=\".28\" transform=\"rotate(20 22 30)\"/><rect x=\"40\" y=\"14\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#3a3f52\" stroke=\"#23262f\" stroke-width=\"2.5\" transform=\"rotate(35 45 19)\"/><\/svg>", "heart": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M32 56 C8 38 6 22 18 14 C25 10 30 14 32 19 C34 14 39 10 46 14 C58 22 56 38 32 56 z\" fill=\"#ff5a6e\" stroke=\"#d63a52\" stroke-width=\"3\"/><path d=\"M20 20 q4 -4 8 -2\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".65\"/><\/svg>", "star": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"12\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M32 8 l7.4 15.2 16.6 2.4 -12 11.7 2.8 16.6 -14.8 -7.8 -14.8 7.8 2.8 -16.6 -12 -11.7 16.6 -2.4 z\" fill=\"#ffd23f\" stroke=\"#e0a800\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"26\" cy=\"30\" r=\"2.2\" fill=\"#2b1a0e\"/><circle cx=\"38\" cy=\"30\" r=\"2.2\" fill=\"#2b1a0e\"/><path d=\"M27 37 q5 4 10 0\" stroke=\"#2b1a0e\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><\/svg>", "coin": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"15\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><circle cx=\"32\" cy=\"32\" r=\"24\" fill=\"#ffb703\" stroke=\"#d98f00\" stroke-width=\"3\"/><circle cx=\"32\" cy=\"32\" r=\"17\" fill=\"#ffd45e\"/><path d=\"M32 20 l3.8 7.7 8.5 1.2 -6.2 6 1.5 8.5 -7.6 -4 -7.6 4 1.5 -8.5 -6.2 -6 8.5 -1.2 z\" fill=\"#ffb703\"/><path d=\"M20 22 q4 -6 10 -8\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".7\"/><\/svg>", "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M16 58 V10\" stroke=\"#b8c0d0\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M18 12 q14 -6 28 2 q-14 8 -28 2 z\" fill=\"#ff5a6e\"/><circle cx=\"16\" cy=\"9\" r=\"4.5\" fill=\"#ffd166\"/><\/svg>", "basket": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M8 24 h48 l-6 30 q-1 4 -5 4 h-26 q-4 0 -5 -4 z\" fill=\"#d99a4e\" stroke=\"#a86f2c\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"20\" width=\"52\" height=\"9\" rx=\"4.5\" fill=\"#e8b165\" stroke=\"#a86f2c\" stroke-width=\"2.5\"/><path d=\"M18 30 l2 24 M26 30 l1 26 M38 30 l-1 26 M46 30 l-2 24\" stroke=\"#b98336\" stroke-width=\"2.4\" opacity=\".8\"/><path d=\"M20 30 h24 l-2 12 h-20 z\" fill=\"#c78c3c\" opacity=\".55\"/><\/svg>", "gem": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"59\" rx=\"13\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M18 14 h28 l10 13 -24 26 -24 -26 z\" fill=\"#4fd6e8\"/><path d=\"M18 14 l14 13 l14 -13 z\" fill=\"#9beef7\"/><path d=\"M8 27 h48 l-24 26 z\" fill=\"#35b6cc\"/><path d=\"M22 27 h20 l-10 26 z\" fill=\"#7fe3f0\"/><path d=\"M18 14 h28 l10 13 -24 26 -24 -26 z\" fill=\"none\" stroke=\"#1f8fa6\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><\/svg>", "rock": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M10 48 L18 22 L34 12 L52 22 L56 44 L44 54 L20 54 Z\" fill=\"#9aa3b5\" stroke=\"#6d7688\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M22 24 L34 16 L44 24\" fill=\"none\" stroke=\"#cbd2df\" stroke-width=\"3\" stroke-linecap=\"round\"/><\/svg>"};
+const SVG = {"unicorn": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"16\" ry=\"3.5\" fill=\"rgba(0,0,0,.15)\"/><path d=\"M46 44 q12 -2 10 -16 q-6 6 -12 8 z\" fill=\"#ff8fd8\"/><ellipse cx=\"32\" cy=\"46\" rx=\"14\" ry=\"11\" fill=\"#fff\" stroke=\"#d9cfe6\" stroke-width=\"1.5\"/><path d=\"M20 18 l6 -14 l4 14 z\" fill=\"#ffd166\" stroke=\"#e0a800\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"32\" cy=\"25\" rx=\"16\" ry=\"13.5\" fill=\"#fff\" stroke=\"#d9cfe6\" stroke-width=\"1.6\"/><path d=\"M18 22 q-8 -2 -10 -10 q8 1 12 6 z\" fill=\"#ff8fd8\"/><path d=\"M43 15 q8 -4 10 -12 q-8 4 -10 8 z\" fill=\"#8fd8ff\"/><path d=\"M46 30 q7 -2 7 -10 q-6 3 -8 6 z\" fill=\"#c3a6ff\"/><circle cx=\"25\" cy=\"25\" r=\"3.3\" fill=\"#4b3a86\"/><circle cx=\"26.2\" cy=\"23.7\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"39\" cy=\"25\" r=\"3.3\" fill=\"#4b3a86\"/><circle cx=\"40.2\" cy=\"23.7\" r=\"1.2\" fill=\"#fff\"/><ellipse cx=\"32\" cy=\"32\" rx=\"6\" ry=\"4.4\" fill=\"#ffe3ee\"/><path d=\"M29.6 31.4 h4.8 M32 31.4 v2\" stroke=\"#c58aa6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><ellipse cx=\"18\" cy=\"31\" rx=\"3.4\" ry=\"2\" fill=\"#ffc2d4\" opacity=\".85\"/><ellipse cx=\"46\" cy=\"31\" rx=\"3.4\" ry=\"2\" fill=\"#ffc2d4\" opacity=\".85\"/><\/svg>", "apple": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M32 18 q2 -8 8 -10 q1 7 -6 11\" fill=\"none\" stroke=\"#6b4423\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M40 16 q10 -6 14 2 q-9 4 -14 -2z\" fill=\"#4dbb4d\"/><path d=\"M32 19 C14 13 8 28 12 42 C15 53 24 58 32 55 C40 58 49 53 52 42 C56 28 50 13 32 19 Z\" fill=\"#ff4d4d\" stroke=\"#cc2f3a\" stroke-width=\"2.5\"/><ellipse cx=\"22\" cy=\"30\" rx=\"5\" ry=\"8\" fill=\"#fff\" opacity=\".35\" transform=\"rotate(20 22 30)\"/><\/svg>", "bomb": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M38 18 q6 -6 12 -4\" fill=\"none\" stroke=\"#8a5a3c\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"52\" cy=\"13\" r=\"5\" fill=\"#ffb703\"/><circle cx=\"52\" cy=\"13\" r=\"2.2\" fill=\"#fff3b0\"/><circle cx=\"30\" cy=\"38\" r=\"21\" fill=\"#3a3f52\" stroke=\"#23262f\" stroke-width=\"3\"/><ellipse cx=\"22\" cy=\"30\" rx=\"5\" ry=\"8\" fill=\"#fff\" opacity=\".28\" transform=\"rotate(20 22 30)\"/><rect x=\"40\" y=\"14\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#3a3f52\" stroke=\"#23262f\" stroke-width=\"2.5\" transform=\"rotate(35 45 19)\"/><\/svg>", "heart": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M32 56 C8 38 6 22 18 14 C25 10 30 14 32 19 C34 14 39 10 46 14 C58 22 56 38 32 56 z\" fill=\"#ff5a6e\" stroke=\"#d63a52\" stroke-width=\"3\"/><path d=\"M20 20 q4 -4 8 -2\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".65\"/><\/svg>", "star": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"12\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M32 8 l7.4 15.2 16.6 2.4 -12 11.7 2.8 16.6 -14.8 -7.8 -14.8 7.8 2.8 -16.6 -12 -11.7 16.6 -2.4 z\" fill=\"#ffd23f\" stroke=\"#e0a800\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"26\" cy=\"30\" r=\"2.2\" fill=\"#2b1a0e\"/><circle cx=\"38\" cy=\"30\" r=\"2.2\" fill=\"#2b1a0e\"/><path d=\"M27 37 q5 4 10 0\" stroke=\"#2b1a0e\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><\/svg>", "coin": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"15\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><circle cx=\"32\" cy=\"32\" r=\"24\" fill=\"#ffb703\" stroke=\"#d98f00\" stroke-width=\"3\"/><circle cx=\"32\" cy=\"32\" r=\"17\" fill=\"#ffd45e\"/><path d=\"M32 20 l3.8 7.7 8.5 1.2 -6.2 6 1.5 8.5 -7.6 -4 -7.6 4 1.5 -8.5 -6.2 -6 8.5 -1.2 z\" fill=\"#ffb703\"/><path d=\"M20 22 q4 -6 10 -8\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".7\"/><\/svg>", "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M16 58 V10\" stroke=\"#b8c0d0\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M18 12 q14 -6 28 2 q-14 8 -28 2 z\" fill=\"#ff5a6e\"/><circle cx=\"16\" cy=\"9\" r=\"4.5\" fill=\"#ffd166\"/><\/svg>", "basket": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M8 24 h48 l-6 30 q-1 4 -5 4 h-26 q-4 0 -5 -4 z\" fill=\"#d99a4e\" stroke=\"#a86f2c\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"20\" width=\"52\" height=\"9\" rx=\"4.5\" fill=\"#e8b165\" stroke=\"#a86f2c\" stroke-width=\"2.5\"/><path d=\"M18 30 l2 24 M26 30 l1 26 M38 30 l-1 26 M46 30 l-2 24\" stroke=\"#b98336\" stroke-width=\"2.4\" opacity=\".8\"/><path d=\"M20 30 h24 l-2 12 h-20 z\" fill=\"#c78c3c\" opacity=\".55\"/><\/svg>", "gem": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"59\" rx=\"13\" ry=\"3\" fill=\"rgba(0,0,0,.12)\"/><path d=\"M18 14 h28 l10 13 -24 26 -24 -26 z\" fill=\"#4fd6e8\"/><path d=\"M18 14 l14 13 l14 -13 z\" fill=\"#9beef7\"/><path d=\"M8 27 h48 l-24 26 z\" fill=\"#35b6cc\"/><path d=\"M22 27 h20 l-10 26 z\" fill=\"#7fe3f0\"/><path d=\"M18 14 h28 l10 13 -24 26 -24 -26 z\" fill=\"none\" stroke=\"#1f8fa6\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><\/svg>", "rock": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M10 48 L18 22 L34 12 L52 22 L56 44 L44 54 L20 54 Z\" fill=\"#9aa3b5\" stroke=\"#6d7688\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M22 24 L34 16 L44 24\" fill=\"none\" stroke=\"#cbd2df\" stroke-width=\"3\" stroke-linecap=\"round\"/><\/svg>", "cat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"58\" rx=\"17\" ry=\"4\" fill=\"rgba(0,0,0,.15)\"/><path d=\"M46 42 q14 -3 12 -17\" fill=\"none\" stroke=\"#e8892b\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"46\" rx=\"15\" ry=\"12\" fill=\"#f29b38\"/><ellipse cx=\"32\" cy=\"49\" rx=\"8\" ry=\"7\" fill=\"#fff0d8\"/><path d=\"M18 22 L16 6 L31 14 Z\" fill=\"#f5a544\"/><path d=\"M46 22 L48 6 L33 14 Z\" fill=\"#f5a544\"/><path d=\"M20.5 19 L19.5 10.5 L27 14.5 Z\" fill=\"#ffb7c2\"/><path d=\"M43.5 19 L44.5 10.5 L37 14.5 Z\" fill=\"#ffb7c2\"/><ellipse cx=\"32\" cy=\"25\" rx=\"17\" ry=\"14.5\" fill=\"#f8ad4c\"/><path d=\"M32 11.5 v5 M26 12.5 v4 M38 12.5 v4\" stroke=\"#e08a2a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"25\" r=\"3.4\" fill=\"#2b1a0e\"/><circle cx=\"26.2\" cy=\"23.6\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"39\" cy=\"25\" r=\"3.4\" fill=\"#2b1a0e\"/><circle cx=\"40.2\" cy=\"23.6\" r=\"1.2\" fill=\"#fff\"/><ellipse cx=\"19.5\" cy=\"30\" rx=\"3.4\" ry=\"2\" fill=\"#ff9aa8\" opacity=\".75\"/><ellipse cx=\"44.5\" cy=\"30\" rx=\"3.4\" ry=\"2\" fill=\"#ff9aa8\" opacity=\".75\"/><path d=\"M29.6 29.6 h4.8 l-2.4 2.6 z\" fill=\"#ff7f8f\"/><path d=\"M32 32.2 q-3 3 -6 1.4 M32 32.2 q3 3 6 1.4\" stroke=\"#8a4a1a\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M11 26 l-6 -2 M11 30 l-6 0 M53 26 l6 -2 M53 30 l6 0\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".9\"/><\/svg>"};
 const IMG = {};
 for (const k in SVG) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG[k]); IMG[k] = im; }
 function spr(name, cx, bottom, size, rot, sx, sy) {
@@ -71,11 +71,13 @@ const snd = {
 };
 
 const GY = 470; // верх земли
-const S = { t: 0, mode: 'start', hearts: 3, caught: 0, score: 0, time: 0, shake: 0, particles: [], popups: [], falling: [], spawnT: 0, combo: 0 };
+const GOAL = CFG.goal || 12;
+const LEVELS = Math.max(1, Math.min(6, CFG.levels || 4));
+const S = { t: 0, mode: 'start', hearts: 3, caught: 0, done: 0, level: 1, score: 0, time: 0, shake: 0, particles: [], popups: [], falling: [], spawnT: 0, combo: 0 };
 let basket;
 function buildWorld() {
   basket = { x: W / 2, vx: 0, w: 96, h: 64 };
-  S.hearts = CFG.lives || 3; S.caught = 0; S.score = 0; S.time = 0; S.shake = 0; S.particles = []; S.popups = []; S.falling = []; S.spawnT = 0.5; S.combo = 0; S.mode = 'start';
+  S.hearts = CFG.lives || 3; S.caught = 0; S.done = 0; S.level = 1; S.score = 0; S.time = 0; S.shake = 0; S.particles = []; S.popups = []; S.falling = []; S.spawnT = 0.5; S.combo = 0; S.mode = 'start';
 }
 function startGame() { S.mode = 'play'; audioInit(); snd.click(); try { window.focus(); } catch (e) {} }
 function restart() { buildWorld(); startGame(); }
@@ -120,10 +122,11 @@ bindTouch('t-left', function () { keys.left = true; }, function () { keys.left =
 bindTouch('t-right', function () { keys.right = true; }, function () { keys.right = false; });
 
 function spawn() {
-  const bad = Math.random() < (CFG.bad_chance != null ? CFG.bad_chance : 0.28);
+  const bc = (CFG.bad_chance != null ? CFG.bad_chance : 0.26) + 0.03 * ((S.level || 1) - 1);
+  const bad = Math.random() < Math.min(0.42, bc);
   const kind = bad ? CFG.bad.sprite : CFG.good.sprite;
-  const pr = S.caught / Math.max(1, CFG.goal);
-  const speed = (CFG.speed || 150) + pr * 90 + Math.random() * 40;
+  const pr = S.caught / Math.max(1, GOAL);
+  const speed = ((CFG.speed || 150) + pr * 70) * (1 + 0.18 * ((S.level || 1) - 1)) + Math.random() * 40;
   S.falling.push({ x: 60 + Math.random() * (W - 120), y: -40, vy: speed, kind: kind, bad: bad, rot: (Math.random() - 0.5) * 2, wave: Math.random() * 6.28, t: 0 });
 }
 function hurt() {
@@ -149,9 +152,9 @@ function update(dt) {
   basket.x = Math.max(basket.w / 2 + 10, Math.min(W - basket.w / 2 - 10, basket.x));
 
   // спавн
-  const pr = S.caught / Math.max(1, CFG.goal);
+  const pr = S.caught / Math.max(1, GOAL);
   S.spawnT -= dt;
-  if (S.spawnT <= 0) { spawn(); S.spawnT = Math.max(0.38, 0.95 - pr * 0.42); }
+  if (S.spawnT <= 0) { spawn(); S.spawnT = Math.max(0.36, 0.95 - pr * 0.42) / (1 + 0.15 * ((S.level || 1) - 1)); }
 
   const top = GY - 74; // зона ловли
   for (let i = S.falling.length - 1; i >= 0; i--) {
@@ -161,9 +164,15 @@ function update(dt) {
     if (hit) {
       if (f.bad) { S.falling.splice(i, 1); hurt(); }
       else {
-        S.falling.splice(i, 1); S.caught++; S.combo++; S.score += 10 + Math.min(20, (S.combo - 1) * 2);
+        S.falling.splice(i, 1); S.caught++; S.done++; S.combo++; S.score += 10 + Math.min(20, (S.combo - 1) * 2);
         sparkle(f.x, f.y, '#ffd23f'); popup(f.x, f.y - 10, '+' + (10 + Math.min(20, (S.combo - 1) * 2)), '#fff'); snd.good();
-        if (S.caught >= CFG.goal) { winGame(); return; }
+        if (S.caught >= GOAL) {
+          if (S.level < LEVELS) {
+            S.level++; S.caught = 0; S.combo = 0; S.hearts = Math.min(CFG.lives || 3, S.hearts + 1); S.spawnT = 0.9; S.score += 50;
+            popup(W / 2, 240, 'Уровень ' + S.level + ' / ' + LEVELS + '!');
+            snd.win();
+          } else { winGame(); return; }
+        }
       }
     } else if (f.y > GY + 10) {
       if (!f.bad) { S.combo = 0; }
@@ -289,12 +298,14 @@ function draw() {
   for (let i = 0; i < maxH; i++) { ctx.globalAlpha = i < S.hearts ? 1 : 0.22; spr('heart', 44 + i * 40, 52, 34); ctx.globalAlpha = 1; }
   ctx.fillStyle = (UI.panel || 'rgba(12,18,36,.42)'); rr(W - 176, 14, 162, 46, 23); ctx.fill();
   spr(CFG.good.sprite, W - 144, 52, 34);
-  txt(S.caught + ' / ' + CFG.goal, W - 68, 38, 22, '#fff', 'center', 800);
+  txt(S.caught + ' / ' + GOAL, W - 68, 38, 22, '#fff', 'center', 800);
   const pw = 260, px = W / 2 - pw / 2, py = 26;
   ctx.fillStyle = (UI.panel || 'rgba(12,18,36,.42)'); rr(px - 14, py - 12, pw + 28, 28, 14); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(px, py, pw, 6, 3); ctx.fill();
-  const pr = Math.max(0, Math.min(1, S.caught / CFG.goal));
+  const pr = Math.max(0, Math.min(1, S.caught / GOAL));
   ctx.fillStyle = T.accent; rr(px, py, Math.max(6, pw * pr), 6, 3); ctx.fill();
+  ctx.fillStyle = (UI.panel || 'rgba(12,18,36,.42)'); rr(W / 2 - 70, 54, 140, 28, 14); ctx.fill();
+  txt('Ур. ' + S.level + ' / ' + LEVELS, W / 2, 69, 16, '#fff', 'center', 800);
   if (CFG.hint && S.mode === 'play') {
     ctx.font = '600 14px ' + FONT;
     const tw = ctx.measureText(CFG.hint).width + 28;
@@ -328,7 +339,7 @@ function draw() {
       if (CFG.tagline) txt(CFG.tagline, W / 2, 160, 20, 'rgba(255,255,255,.92)', 'center', 600);
       for (let i = 0; i < 3; i++) { ctx.globalAlpha = i < stars ? 1 : 0.22; spr('star', W / 2 + (i - 1) * 62, 226 + (i === 1 ? -10 : 6) + 24, 58, 0, 1, 1); ctx.globalAlpha = 1; }
       spr(CFG.hero.sprite, W / 2, 400 + Math.sin(S.t * 5) * 6, 116, 0, 1, 1);
-      txt(CFG.good.name + ': ' + S.caught + ' из ' + CFG.goal, W / 2, 436, 22, '#fff', 'center', 700);
+      txt(CFG.good.name + ': ' + S.done + ' из ' + (GOAL * LEVELS), W / 2, 436, 22, '#fff', 'center', 700);
       txt('Очки: ' + S.score + ' · время: ' + S.time.toFixed(1) + ' с', W / 2, 468, 19, 'rgba(255,255,255,.85)', 'center', 600);
       txt('Пробел / клик — играть снова', W / 2, 516, 18, '#fff', 'center', 700);
     } else {
@@ -336,7 +347,7 @@ function draw() {
       txt('ОЙ!', W / 2, 146, 72, '#ffb3c0', 'center', 900); ctx.restore();
       txt('Не страшно — попробуем ещё раз?', W / 2, 212, 24, '#fff', 'center', 600);
       spr(CFG.hero.sprite, W / 2, 386, 108, 0.08, 1, 1);
-      txt(CFG.good.name + ': ' + S.caught + ' из ' + CFG.goal + '   ·   Очки: ' + S.score, W / 2, 428, 21, 'rgba(255,255,255,.9)', 'center', 700);
+      txt(CFG.good.name + ': ' + S.done + ' из ' + (GOAL * LEVELS) + '   ·   Ур. ' + S.level + '/' + LEVELS + '   ·   Очки: ' + S.score, W / 2, 428, 19, 'rgba(255,255,255,.9)', 'center', 700);
       const pulse = 1 + Math.sin(S.t * 5) * 0.04;
       ctx.save(); ctx.translate(W / 2, 486); ctx.scale(pulse, pulse);
       ctx.fillStyle = T.accent; rr(-150, -26, 300, 52, 26); ctx.fill();
@@ -351,7 +362,7 @@ function frame(now) {
   update(dt); draw(); drawSkinFx(); requestAnimationFrame(frame);
 }
 buildWorld();
-window.__game = { state: S, basket: function () { return { x: basket.x }; } };
+window.__game = { state: S, level: function () { return S.level; }, done: function () { return S.done; }, basket: function () { return { x: basket.x }; } };
 requestAnimationFrame(frame);
 })();
 </script>

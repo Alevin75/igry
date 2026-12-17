@@ -367,11 +367,12 @@ function drawEnd(kind, lines, hero, head) {
 }
 
 
-const GOAL = CFG.goal || 150;
+const GOAL = CFG.goal || 200;
+const LEVELS = Math.max(1, Math.min(6, CFG.levels || 4));
 const JUMP = CFG.jump || 900;
 const GRAV = 2100;
 const MOVE = CFG.speed || 380;
-let pl, plats, cam, startY, maxH, nextY, rnd2, holdPtr, lastPlatX;
+let pl, plats, cam, startY, maxH, nextY, rnd2, holdPtr, lastPlatX, level, baseH;
 
 const CL = [];
 (function () {
@@ -397,7 +398,7 @@ function genPlat() {
 
 function reset() {
   rnd2 = rng((CFG.seed || 1) + 61);
-  plats = []; cam = 0; maxH = 0; holdPtr = null;
+  plats = []; cam = 0; maxH = 0; holdPtr = null; level = 1; baseH = 0;
   const baseY = H - 90;
   startY = baseY; nextY = baseY;
   lastPlatX = W / 2;
@@ -455,7 +456,13 @@ function update(dt) {
   if (pl.y < cam + 230) cam = pl.y - 230;
   const m = Math.max(0, (startY - pl.y) / 10);
   if (m > maxH) maxH = m;
-  if (maxH >= GOAL) { endGame('win'); return; }
+  if (maxH - baseH >= GOAL) {
+    if (level < LEVELS) {
+      baseH += GOAL; level++; G.score += 50;
+      popup(W / 2, 260, 'Уровень ' + level + ' / ' + LEVELS + '!');
+      snd.win();
+    } else { endGame('win'); return; }
+  }
   if (pl.y - cam > H + 60) { endGame('lose'); return; }
 
   while (plats.length && plats[0].y > cam + H + 220) plats.shift();
@@ -511,12 +518,13 @@ function drawHUD() {
   txt('Высота: ' + m + ' м', 112, 32, 19, '#fff', 'center', 800);
   const bx = W / 2 - 100, bw = 200;
   pill(bx - 14, 10, bw + 28, 42);
-  ctx.fillStyle = 'rgba(255,255,255,.24)'; rr(bx, 29, bw, 8, 4); ctx.fill();
-  const pr = Math.min(1, maxH / GOAL);
-  ctx.fillStyle = T.accent || '#ffd23f'; rr(bx, 29, Math.max(8, bw * pr), 8, 4); ctx.fill();
+  txt('Ур. ' + level + ' / ' + LEVELS, W / 2, 27, 16, '#fff', 'center', 800);
+  ctx.fillStyle = 'rgba(255,255,255,.24)'; rr(bx, 38, bw, 7, 3); ctx.fill();
+  const pr = Math.min(1, Math.max(0, maxH - baseH) / GOAL);
+  ctx.fillStyle = T.accent || '#ffd23f'; rr(bx, 38, Math.max(8, bw * pr), 7, 3); ctx.fill();
   pill(W - 214, 10, 200, 42);
   sprC(CFG.item.sprite || 'star', W - 182, 32, 30);
-  txt('Цель: ' + GOAL + ' м', W - 92, 32, 18, '#fff', 'center', 800);
+  txt('Этап: ' + GOAL + ' м', W - 92, 32, 18, '#fff', 'center', 800);
 }
 
 function render() {
@@ -532,9 +540,10 @@ function render() {
   spr(CFG.hero.sprite, pl.x, py + 4, 58, pl.face < 0, tilt, 1 / Math.sqrt(pl.sq), pl.sq);
   drawParticles();
   drawHUD();
-  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['← → · A / D · кнопки — движение; держи палец — беги к нему', 'Прыгай по платформам и заберись на ' + GOAL + ' м!']);
-  else if (G.mode === 'win') drawEnd('win', ['Высота: ' + Math.round(maxH) + ' м из ' + GOAL + ' м', 'Очки: ' + G.score], CFG.hero.sprite);
-  else if (G.mode === 'lose') drawEnd('lose', ['Высота: ' + Math.round(maxH) + ' м из ' + GOAL + ' м   ·   Очки: ' + G.score], CFG.hero.sprite);
+  const TOTAL = GOAL * LEVELS;
+  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['← → · A / D · кнопки — движение; держи палец — беги к нему', 'Прыгай по платформам и заберись на ' + GOAL + ' м × ' + LEVELS + ' этапа!']);
+  else if (G.mode === 'win') drawEnd('win', ['Высота: ' + Math.round(maxH) + ' м из ' + TOTAL + ' м', 'Очки: ' + G.score], CFG.hero.sprite);
+  else if (G.mode === 'lose') drawEnd('lose', ['Высота: ' + Math.round(maxH) + ' м из ' + TOTAL + ' м · Ур. ' + level + '/' + LEVELS, 'Очки: ' + G.score], CFG.hero.sprite);
   drawWeather();
   drawSkinFx();
 }
@@ -556,7 +565,7 @@ window.__ptrcancel = function () { holdPtr = null; };
 window.__start = startGame; window.__restart = restart;
 
 reset();
-window.__game = { state: G, metres: function () { return Math.round(maxH); }, pos: function () { return { x: pl.x, y: pl.y }; } };
+window.__game = { state: G, metres: function () { return Math.round(maxH); }, level: function () { return level; }, pos: function () { return { x: pl.x, y: pl.y }; } };
 let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;

@@ -368,10 +368,11 @@ function drawEnd(kind, lines, hero, head) {
 
 
 const COLS = 15, ROWS = 9, CELL = 52, OX = (960 - 15 * 52) / 2, OY = 64;
-let cells, px, py, fx, fy, items, collected, goalEff, lastWarn, tdir, steps;
+const LEVELS = Math.max(1, Math.min(5, CFG.levels || 3));
+let cells, px, py, fx, fy, items, collected, goalEff, lastWarn, tdir, steps, level;
 
 function genMaze() {
-  const R = rng((CFG.seed || 1) + 41);
+  const R = rng((CFG.seed || 1) + 41 + (level || 1) * 137);
   cells = [];
   for (let y = 0; y < ROWS; y++) {
     cells.push([]);
@@ -415,6 +416,7 @@ function genMaze() {
 }
 
 function reset() {
+  level = 1;
   genMaze();
   px = 0; py = 0; fx = 0; fy = 0; collected = 0; lastWarn = -9; tdir = null; steps = 0;
   G.score = 0; G.particles = []; G.popups = []; G.shake = 0;
@@ -465,7 +467,17 @@ function update(dt) {
   // выход
   const cc = cellCenter(px, py);
   if (px === COLS - 1 && py === ROWS - 1) {
-    if (collected >= goalEff) { endGame('win'); return; }
+    if (collected >= goalEff) {
+      if (level < LEVELS) {
+        level++; genMaze();
+        px = 0; py = 0; fx = 0; fy = 0; collected = 0; lastWarn = -9; tdir = null;
+        G.score += 50;
+        popup(W / 2, 290, 'Уровень ' + level + ' / ' + LEVELS + '!');
+        snd.win();
+        return;
+      }
+      endGame('win'); return;
+    }
     if (G.t - lastWarn > 1.6) { lastWarn = G.t; popup(cc.x - 30, cc.y - 26, 'Собери всё!'); }
   }
   // шаг по нажатой клавише / кнопке
@@ -537,9 +549,10 @@ function drawHUD() {
   txt(collected + ' / ' + goalEff, 126, 32, 21, '#fff', 'center', 900);
   const bx = W / 2 - 100, bw = 200;
   pill(bx - 14, 10, bw + 28, 42);
-  ctx.fillStyle = 'rgba(255,255,255,.24)'; rr(bx, 29, bw, 8, 4); ctx.fill();
+  txt('Ур. ' + level + ' / ' + LEVELS, W / 2, 27, 16, '#fff', 'center', 800);
+  ctx.fillStyle = 'rgba(255,255,255,.24)'; rr(bx, 38, bw, 7, 3); ctx.fill();
   const pr = Math.min(1, collected / Math.max(1, goalEff));
-  ctx.fillStyle = T.accent || '#ffd23f'; rr(bx, 29, Math.max(8, bw * pr), 8, 4); ctx.fill();
+  ctx.fillStyle = T.accent || '#ffd23f'; rr(bx, 38, Math.max(8, bw * pr), 7, 3); ctx.fill();
   pill(W - 190, 10, 176, 42);
   spr('flag', W - 160, 44, 32);
   txt(collected >= goalEff ? 'Выход открыт' : 'Ищи выход', W - 86, 32, 16, '#fff', 'center', 800);
@@ -553,9 +566,9 @@ function render() {
   drawPlayer();
   drawParticles();
   drawHUD();
-  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['Стрелки · WASD · кнопки — идти по лабиринту', 'Собери «' + (CFG.item.name || 'звёзды') + '» и дойди до флажка']);
-  else if (G.mode === 'win') drawEnd('win', ['Собрано: ' + collected + ' из ' + goalEff, 'Шагов: ' + steps + ' · очки: ' + G.score], CFG.hero.sprite);
-  else if (G.mode === 'lose') drawEnd('lose', ['Собрано: ' + collected + ' из ' + goalEff], CFG.hero.sprite);
+  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['Стрелки · WASD · кнопки — идти по лабиринту', 'Собери «' + (CFG.item.name || 'звёзды') + '» и дойди до флажка — всего ' + LEVELS + ' лабиринта!']);
+  else if (G.mode === 'win') drawEnd('win', ['Пройдено лабиринтов: ' + LEVELS + ' из ' + LEVELS, 'Шагов: ' + steps + ' · очки: ' + G.score], CFG.hero.sprite);
+  else if (G.mode === 'lose') drawEnd('lose', ['Собрано: ' + collected + ' из ' + goalEff + ' · Ур. ' + level + '/' + LEVELS], CFG.hero.sprite);
   drawWeather();
   drawSkinFx();
 }
@@ -567,7 +580,7 @@ bindTouch('t-down', function () { tdir = { x: 0, y: 1 }; }, function () { if (td
 window.__start = startGame; window.__restart = restart;
 
 reset();
-window.__game = { state: G, pos: function () { return { x: px, y: py }; }, collected: function () { return collected; }, goal: function () { return goalEff; } };
+window.__game = { state: G, pos: function () { return { x: px, y: py }; }, collected: function () { return collected; }, goal: function () { return goalEff; }, level: function () { return level; } };
 let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;

@@ -360,21 +360,23 @@ function drawEnd(kind, lines, hero, head) {
 
 
 const GOAL = CFG.goal || 12;
+const LEVELS = Math.max(1, Math.min(6, CFG.levels || 4));
 const MAXL = CFG.lives || 3;
 const RND = rng((CFG.seed || 1) + 23);
-let list, spawnT, popped, lives;
+let list, spawnT, popped, done, level, lives;
+function lvlK() { return 1 + 0.15 * (level - 1); }
 
 function reset() {
-  list = []; spawnT = 0.35; popped = 0; lives = MAXL;
+  list = []; spawnT = 0.35; popped = 0; done = 0; level = 1; lives = MAXL;
   G.score = 0; G.particles = []; G.popups = []; G.shake = 0;
 }
 function startGame() { reset(); G.mode = 'play'; snd.click(); }
 function restart() { startGame(); }
 
 function spawn() {
-  const bad = RND() < 0.24;
+  const bad = RND() < Math.min(0.36, 0.22 + 0.04 * (level - 1));
   const r = 34 + RND() * 12;
-  list.push({ x: 70 + RND() * (W - 140), y: H + r + 14, r: r, bad: bad, v: (CFG.speed || 90) * (0.8 + RND() * 0.5), ph: RND() * 6.28, amp: 14 + RND() * 26 });
+  list.push({ x: 70 + RND() * (W - 140), y: H + r + 14, r: r, bad: bad, v: (CFG.speed || 90) * lvlK() * (0.8 + RND() * 0.5), ph: RND() * 6.28, amp: 14 + RND() * 26 });
 }
 
 function update(dt) {
@@ -383,7 +385,7 @@ function update(dt) {
   spawnT -= dt;
   if (spawnT <= 0) {
     spawn();
-    spawnT = Math.max(0.42, 0.95 - popped * 0.03) * (0.8 + RND() * 0.45);
+    spawnT = Math.max(0.34, 0.9 - popped * 0.025) / lvlK() * (0.8 + RND() * 0.45);
   }
   for (let i = list.length - 1; i >= 0; i--) {
     const b = list[i];
@@ -414,10 +416,16 @@ function popAt(p) {
         popup(b.x, b.y, '−1');
         if (lives <= 0) endGame('lose');
       } else {
-        popped++; G.score += 10; snd.pop();
+        popped++; done++; G.score += 10 * level; snd.pop();
         burst(b.x, b.y, 14, '#ffffff', 180);
         popup(b.x, b.y, '+1');
-        if (popped >= GOAL) endGame('win');
+        if (popped >= GOAL) {
+          if (level < LEVELS) {
+            level++; popped = 0; G.score += 50;
+            popup(W / 2, 250, 'Уровень ' + level + ' / ' + LEVELS + '!');
+            snd.win();
+          } else endGame('win');
+        }
       }
       return;
     }
@@ -444,6 +452,8 @@ function drawHUD() {
   pill(W - 214, 10, 200, 46);
   spr(CFG.good.sprite, W - 182, 46, 34);
   txt(popped + ' / ' + GOAL, W - 96, 34, 22, '#fff', 'center', 900);
+  pill(W / 2 - 84, 10, 168, 42);
+  txt('Ур. ' + level + ' / ' + LEVELS, W / 2, 32, 20, '#fff', 'center', 900);
 }
 
 function render() {
@@ -456,9 +466,10 @@ function render() {
   ctx.restore();
   drawParticles();
   drawHUD();
-  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['Кликай или касайся пузырей', 'Лопни «' + (CFG.good.name || 'хорошие') + '» ' + GOAL + ' раз и не трогай «' + (CFG.bad.name || 'плохие') + '»']);
-  else if (G.mode === 'win') drawEnd('win', ['Лопнуто: ' + popped + ' из ' + GOAL, 'Очки: ' + G.score], CFG.hero.sprite);
-  else if (G.mode === 'lose') drawEnd('lose', ['Лопнуто: ' + popped + ' из ' + GOAL + '   ·   Очки: ' + G.score], CFG.hero.sprite);
+  const TOTAL = GOAL * LEVELS;
+  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['Кликай или касайся пузырей', 'Лопни «' + (CFG.good.name || 'хорошие') + '» ' + GOAL + ' раз на каждом из ' + LEVELS + ' уровней, а «' + (CFG.bad.name || 'плохие') + '» не трогай']);
+  else if (G.mode === 'win') drawEnd('win', ['Лопнуто: ' + done + ' из ' + TOTAL, 'Очки: ' + G.score], CFG.hero.sprite);
+  else if (G.mode === 'lose') drawEnd('lose', ['Лопнуто: ' + done + ' из ' + TOTAL + '   ·   Ур. ' + level + '/' + LEVELS + '   ·   Очки: ' + G.score], CFG.hero.sprite);
   drawWeather();
   drawSkinFx();
 }
@@ -467,7 +478,7 @@ window.__ptrdown = popAt;
 window.__start = startGame; window.__restart = restart;
 
 reset();
-window.__game = { state: G, popped: function () { return popped; }, lives: function () { return lives; } };
+window.__game = { state: G, popped: function () { return popped; }, done: function () { return done; }, level: function () { return level; }, lives: function () { return lives; } };
 let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;

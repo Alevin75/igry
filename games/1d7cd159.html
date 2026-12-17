@@ -368,9 +368,11 @@ function drawEnd(kind, lines, hero, head) {
 
 
 const CELL = 40, COLS = 24, ROWS = 12, TOP = 60;
-const GOAL = CFG.goal || 12;
+const GOAL = CFG.goal || 10;
+const LEVELS = Math.max(1, Math.min(6, CFG.levels || 4));
 const rnd = rng((CFG.seed || 1) + 7);
-let snake, dir, nextDir, food, eaten, acc, alive;
+let snake, dir, nextDir, food, eaten, done, level, acc, alive;
+function lvlK() { return 1 + 0.16 * (level - 1); }
 
 function spawnFood() {
   for (let k = 0; k < 300; k++) {
@@ -382,7 +384,7 @@ function spawnFood() {
 function reset() {
   snake = [{ x: 7, y: 6 }, { x: 6, y: 6 }, { x: 5, y: 6 }];
   dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 };
-  eaten = 0; acc = 0; alive = true;
+  eaten = 0; done = 0; level = 1; acc = 0; alive = true;
   G.score = 0; G.particles = []; G.popups = []; G.shake = 0;
   spawnFood();
 }
@@ -405,10 +407,22 @@ function step() {
   }
   snake.unshift(h);
   if (food && h.x === food.x && h.y === food.y) {
-    eaten++; G.score += 10; snd.collect();
+    eaten++; done++; G.score += 10 * level; snd.collect();
     burst(cx(h.x) + 20, cy(h.y) + 20, 12, T.accent || '#ffd23f', 150);
     popup(cx(h.x) + 20, cy(h.y) + 6, '+1');
-    if (eaten >= GOAL) { alive = false; endGame('win'); return; }
+    if (eaten >= GOAL) {
+      if (level < LEVELS) {
+        level++; eaten = 0;
+        snake = [{ x: 7, y: 6 }, { x: 6, y: 6 }, { x: 5, y: 6 }];
+        dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 }; acc = 0;
+        G.score += 50;
+        popup(W / 2, 250, 'Уровень ' + level + ' / ' + LEVELS + '!');
+        snd.win();
+        spawnFood();
+        return;
+      }
+      alive = false; endGame('win'); return;
+    }
     spawnFood();
   } else snake.pop();
 }
@@ -416,7 +430,7 @@ function step() {
 function update(dt) {
   G.t += dt; updateParticles(dt); G.shake = Math.max(0, G.shake - dt * 45);
   if (G.mode !== 'play' || !alive) return;
-  const stepT = 1 / Math.max(4, (CFG.speed || 7) + eaten * 0.25);
+  const stepT = 1 / Math.max(4, (CFG.speed || 7) * lvlK() + eaten * 0.18);
   acc += dt;
   let guard = 0;
   while (acc >= stepT && alive && guard++ < 4) { acc -= stepT; step(); }
@@ -460,7 +474,7 @@ function drawFood() {
 function drawHUD() {
   pill(14, 10, 190, 42);
   spr(CFG.hero.sprite, 44, 44, 32);
-  txt('Длина: ' + (snake ? snake.length : 3), 130, 32, 19, '#fff', 'center', 800);
+  txt('Ур. ' + level + '/' + LEVELS + ' · длина ' + (snake ? snake.length : 3), 118, 32, 16, '#fff', 'center', 800);
   pill(W - 204, 10, 190, 42);
   spr(CFG.item.sprite, W - 172, 44, 32);
   txt(eaten + ' / ' + GOAL, W - 94, 32, 21, '#fff', 'center', 900);
@@ -480,9 +494,10 @@ function render() {
   ctx.restore();
   drawParticles();
   drawHUD();
-  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['Стрелки · WASD · свайп · кнопки — поворот', 'Собери ' + GOAL + ' шт. и не врезайся в стены и себя']);
-  else if (G.mode === 'win') drawEnd('win', [(CFG.item.name || 'Еда') + ': ' + eaten + ' из ' + GOAL, 'Очки: ' + G.score], CFG.hero.sprite);
-  else if (G.mode === 'lose') drawEnd('lose', ['Собрано: ' + eaten + ' из ' + GOAL + '   ·   Очки: ' + G.score], CFG.hero.sprite);
+  const TOTAL = GOAL * LEVELS;
+  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['Стрелки · WASD · свайп · кнопки — поворот', 'Собери ' + GOAL + ' шт. на каждом из ' + LEVELS + ' уровней и не врезайся в стены и себя']);
+  else if (G.mode === 'win') drawEnd('win', [(CFG.item.name || 'Еда') + ': ' + done + ' из ' + TOTAL, 'Очки: ' + G.score], CFG.hero.sprite);
+  else if (G.mode === 'lose') drawEnd('lose', ['Собрано: ' + done + ' из ' + TOTAL + '   ·   Ур. ' + level + '/' + LEVELS + '   ·   Очки: ' + G.score], CFG.hero.sprite);
   drawWeather();
   drawSkinFx();
 }
@@ -510,7 +525,7 @@ window.__ptrup = function (p) {
 window.__start = startGame; window.__restart = restart;
 
 reset();
-window.__game = { state: G, len: function () { return snake.length; }, eaten: function () { return eaten; } };
+window.__game = { state: G, len: function () { return snake.length; }, eaten: function () { return eaten; }, done: function () { return done; }, level: function () { return level; } };
 let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;

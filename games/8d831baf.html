@@ -360,22 +360,27 @@ function drawEnd(kind, lines, hero, head) {
 
 
 const MAXL = CFG.lives || 3;
+const LEVELS = Math.max(1, Math.min(5, CFG.levels || 3));
 const PW = 150, PH = 20, PY = H - 48;
-let pad, ball, bricks, bricksLeft, lives, launchT, targetX;
+let pad, ball, bricks, bricksLeft, lives, launchT, targetX, level;
 
 const BRICK_COLS = [T.accent || '#ffd23f', '#ff5a6e', '#5ec8f2', '#5fd068', '#cdb9ff', '#ff9e4a'];
 
-function reset() {
-  pad = { x: W / 2 };
-  ball = { x: W / 2, y: PY - 18, r: 11, vx: 0, vy: 0, stuck: true };
+function buildBricks() {
   bricks = [];
-  const R = rng((CFG.seed || 1) + 67);
-  const rows = CFG.rows || 5, cols = CFG.cols || 10;
+  const R = rng((CFG.seed || 1) + 67 + level * 29);
+  const rows = (CFG.rows || 4) + Math.min(3, level - 1), cols = CFG.cols || 10;
   const gap = 10, mX = 70, bw = (W - 2 * mX - (cols - 1) * gap) / cols, bh = 26, top = 76;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     bricks.push({ x: mX + c * (bw + gap), y: top + r * (bh + 12), w: bw, h: bh, row: r, alive: true, bonus: R() < 0.13 });
   }
   bricksLeft = bricks.length;
+}
+function reset() {
+  pad = { x: W / 2 };
+  ball = { x: W / 2, y: PY - 18, r: 11, vx: 0, vy: 0, stuck: true };
+  level = 1;
+  buildBricks();
   lives = MAXL; launchT = 0.8; targetX = W / 2;
   G.score = 0; G.particles = []; G.popups = []; G.shake = 0;
 }
@@ -385,7 +390,7 @@ function restart() { startGame(); }
 function launch() {
   if (!ball.stuck) return;
   ball.stuck = false;
-  const sp = CFG.speed || 360;
+  const sp = (CFG.speed || 360) * (1 + 0.14 * (level - 1));
   const dir = Math.random() < 0.5 ? -1 : 1;
   ball.vx = dir * sp * 0.72;
   ball.vy = -Math.sqrt(Math.max(1, sp * sp - ball.vx * ball.vx));
@@ -441,7 +446,16 @@ function update(dt) {
         burst(b.x + b.w / 2, b.y + b.h / 2, b.bonus ? 16 : 9, b.bonus ? (T.accent || '#ffd23f') : '#ffffff', 160);
         popup(b.x + b.w / 2, b.y, b.bonus ? '+20' : '+10');
         snd.pop();
-        if (bricksLeft <= 0) { endGame('win'); return; }
+        if (bricksLeft <= 0) {
+          if (level < LEVELS) {
+            level++; buildBricks(); G.score += 50;
+            ball.stuck = true; ball.vx = 0; ball.vy = 0; ball.x = pad.x; ball.y = PY - ball.r - 6; launchT = 1.1;
+            popup(W / 2, 230, 'Уровень ' + level + ' / ' + LEVELS + '!');
+            snd.win();
+            return;
+          }
+          endGame('win'); return;
+        }
         break;
       }
     }
@@ -494,7 +508,7 @@ function drawHUD() {
   txt('Очки: ' + G.score, sx + 85, 34, 20, '#fff', 'center', 800);
   pill(W - 224, 10, 210, 46);
   spr(CFG.item.sprite, W - 192, 46, 34);
-  txt('Кирпичи: ' + bricksLeft, W - 100, 34, 18, '#fff', 'center', 800);
+  txt('Ур. ' + level + '/' + LEVELS + ' · ' + bricksLeft, W - 100, 34, 17, '#fff', 'center', 800);
 }
 
 function render() {
@@ -506,9 +520,9 @@ function render() {
   ctx.restore();
   drawParticles();
   drawHUD();
-  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['← → · A / D · мышь · палец — двигай ракетку', 'Разбей все кирпичи! Мяч запустится сам']);
-  else if (G.mode === 'win') drawEnd('win', ['Кирпичи разбиты! Очки: ' + G.score, 'Жизней осталось: ' + lives], CFG.hero.sprite);
-  else if (G.mode === 'lose') drawEnd('lose', ['Осталось кирпичей: ' + bricksLeft + '   ·   Очки: ' + G.score], CFG.hero.sprite);
+  if (G.mode === 'start') drawStart(CFG.hero.sprite, ['← → · A / D · мышь · палец — двигай ракетку', 'Разбей все кирпичи на ' + LEVELS + ' уровнях! Мяч запустится сам']);
+  else if (G.mode === 'win') drawEnd('win', ['Кирпичи разбиты! Все ' + LEVELS + ' уровня · Очки: ' + G.score, 'Жизней осталось: ' + lives], CFG.hero.sprite);
+  else if (G.mode === 'lose') drawEnd('lose', ['Осталось кирпичей: ' + bricksLeft + ' · Ур. ' + level + '/' + LEVELS, 'Очки: ' + G.score], CFG.hero.sprite);
   drawWeather();
   drawSkinFx();
 }
@@ -521,7 +535,7 @@ window.__ptrdown = function () { if (ball.stuck) launch(); };
 window.__start = startGame; window.__restart = restart;
 
 reset();
-window.__game = { state: G, bricksLeft: function () { return bricksLeft; }, lives: function () { return lives; } };
+window.__game = { state: G, bricksLeft: function () { return bricksLeft; }, level: function () { return level; }, lives: function () { return lives; } };
 let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;

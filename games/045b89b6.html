@@ -70,11 +70,13 @@ const snd = {
 };
 
 const GOAL_PX = (CFG.goal || 300) * 10;
+const LEVELS = Math.max(1, Math.min(6, CFG.levels || 4));
+let level = 1;
 const S = { t: 0, mode: 'start', hearts: 3, dist: 0, score: 0, time: 0, shake: 0, particles: [], popups: [], obstacles: [], items: [], nextOb: 700, nextIt: 500, combo: 0 };
 let hero;
 function buildWorld() {
   hero = { x: 230, y: GY, vy: 0, onGround: true, jumps: 0, inv: 0, sq: 1, anim: 0 };
-  S.hearts = 3; S.dist = 0; S.score = 0; S.time = 0; S.shake = 0; S.particles = []; S.popups = []; S.obstacles = []; S.items = []; S.nextOb = 700; S.nextIt = 520; S.mode = 'start';
+  S.hearts = 3; S.dist = 0; level = 1; S.score = 0; S.time = 0; S.shake = 0; S.particles = []; S.popups = []; S.obstacles = []; S.items = []; S.nextOb = 700; S.nextIt = 520; S.mode = 'start';
 }
 function startGame() { S.mode = 'play'; audioInit(); snd.click(); try { window.focus(); } catch (e) {} }
 function restart() { buildWorld(); startGame(); }
@@ -109,7 +111,7 @@ const tj = document.getElementById('t-jump');
 tj.addEventListener('pointerdown', function (e) { e.preventDefault(); audioInit(); tj.classList.add('act'); if (S.mode === 'start') startGame(); else if (S.mode === 'play') jumpPress(); else restart(); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { tj.addEventListener(ev, function () { tj.classList.remove('act'); }); });
 
-function speedNow() { return (CFG.speed || 300) * (1 + Math.min(1, S.dist / GOAL_PX) * 0.55); }
+function speedNow() { return (CFG.speed || 300) * (1 + Math.min(1, S.dist / GOAL_PX) * 0.45) * (1 + 0.14 * (level - 1)); }
 
 function hurt(ob) {
   if (hero.inv > 0) return;
@@ -169,7 +171,13 @@ function update(dt) {
       S.items.splice(i, 1); S.score += 10; sparkle(it.x, it.y - 22); popup(it.x, it.y - 44, '+10'); snd.collect();
     }
   }
-  if (S.dist >= GOAL_PX) winGame();
+  if (S.dist >= GOAL_PX) {
+    if (level < LEVELS) {
+      level++; S.dist = 0; S.score += 50; S.nextOb = 1000;
+      S.popups.push({ x: W / 2, y: 250, text: 'Уровень ' + level + ' / ' + LEVELS + '!', life: 1.5, max: 1.5 });
+      snd.win();
+    } else winGame();
+  }
 }
 
 function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -303,7 +311,7 @@ function draw() {
   const meters = Math.floor(S.dist / 10), goal = CFG.goal || 300;
   const pw = 300, px = W / 2 - pw / 2, py = 30;
   ctx.fillStyle = (UI.panel || 'rgba(12,18,36,.42)'); rr(px - 70, py - 16, pw + 140, 44, 22); ctx.fill();
-  txt(meters + ' / ' + goal + ' м', px + pw / 2, py + 6, 18, '#fff', 'center', 800);
+  txt('Ур. ' + level + '/' + LEVELS + ' · ' + meters + ' / ' + goal + ' м', px + pw / 2, py + 6, 17, '#fff', 'center', 800);
   ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(px, py - 8, pw, 6, 3); ctx.fill();
   ctx.fillStyle = T.accent; rr(px, py - 8, Math.max(6, pw * Math.min(1, S.dist / GOAL_PX)), 6, 3); ctx.fill();
   if (CFG.hint && S.mode === 'play') {
@@ -338,7 +346,7 @@ function draw() {
       if (CFG.tagline) txt(CFG.tagline, W / 2, 160, 20, 'rgba(255,255,255,.92)', 'center', 600);
       for (let i = 0; i < 3; i++) { ctx.globalAlpha = i < stars ? 1 : 0.22; spr('star', W / 2 + (i - 1) * 62, 226 + (i === 1 ? -10 : 6) + 24, 58, false, 0, 1, 1); ctx.globalAlpha = 1; }
       spr(CFG.hero.sprite, W / 2, 400 + Math.sin(S.t * 5) * 6, 116, false, 0, 1, 1);
-      txt('Дистанция: ' + (CFG.goal || 300) + ' м', W / 2, 436, 22, '#fff', 'center', 700);
+      txt('Дистанция: ' + ((CFG.goal || 300) * LEVELS) + ' м · ' + LEVELS + ' уровн.', W / 2, 436, 22, '#fff', 'center', 700);
       txt('Очки: ' + S.score + ' · время: ' + S.time.toFixed(1) + ' с', W / 2, 468, 19, 'rgba(255,255,255,.85)', 'center', 600);
       txt('Пробел / клик — играть снова', W / 2, 516, 18, '#fff', 'center', 700);
     } else {
@@ -346,7 +354,7 @@ function draw() {
       txt('ОЙ!', W / 2, 146, 72, '#ffb3c0', 'center', 900); ctx.restore();
       txt('Не страшно — попробуем ещё раз?', W / 2, 212, 24, '#fff', 'center', 600);
       spr(CFG.hero.sprite, W / 2, 386, 108, false, 0.08, 1, 1);
-      txt('Пробежали ' + Math.floor(S.dist / 10) + ' из ' + (CFG.goal || 300) + ' м   ·   Очки: ' + S.score, W / 2, 428, 21, 'rgba(255,255,255,.9)', 'center', 700);
+      txt('Пробежали ' + (Math.floor(S.dist / 10) + (level - 1) * (CFG.goal || 300)) + ' из ' + ((CFG.goal || 300) * LEVELS) + ' м   ·   Очки: ' + S.score, W / 2, 428, 20, 'rgba(255,255,255,.9)', 'center', 700);
       const pulse = 1 + Math.sin(S.t * 5) * 0.04;
       ctx.save(); ctx.translate(W / 2, 486); ctx.scale(pulse, pulse);
       ctx.fillStyle = T.accent; rr(-150, -26, 300, 52, 26); ctx.fill();
@@ -361,7 +369,7 @@ function frame(now) {
   update(dt); draw(); drawSkinFx(); requestAnimationFrame(frame);
 }
 buildWorld();
-window.__game = { state: S, heroPos: function () { return { x: hero.x, y: hero.y, vy: hero.vy, onGround: hero.onGround }; } };
+window.__game = { state: S, level: function () { return level; }, heroPos: function () { return { x: hero.x, y: hero.y, vy: hero.vy, onGround: hero.onGround }; } };
 requestAnimationFrame(frame);
 })();
 </script>
