@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Викторина про животных</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(160deg, #7fc9e8, #eaf7e4);
+    color: #1c2540; overflow: hidden; min-height: 100vh;
+  }
+  #app { position: relative; height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 18px 16px 24px; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; opacity: .28; filter: blur(2px); pointer-events: none; }
+  .b1 { width: 220px; height: 220px; left: -60px; top: -60px; background: #ffb703; animation: fl1 9s ease-in-out infinite alternate; }
+  .b2 { width: 180px; height: 180px; right: -50px; top: 12%; background: #ffffff; animation: fl2 11s ease-in-out infinite alternate; }
+  .b3 { width: 260px; height: 260px; left: 55%; bottom: -110px; background: #ffb703; opacity: .18; animation: fl1 13s ease-in-out infinite alternate-reverse; }
+  .b4 { width: 120px; height: 120px; left: 8%; bottom: 10%; background: #ffffff; animation: fl2 8s ease-in-out infinite alternate-reverse; }
+  @keyframes fl1 { from { transform: translate(0,0) scale(1); } to { transform: translate(40px, 30px) scale(1.12); } }
+  @keyframes fl2 { from { transform: translate(0,0) scale(1); } to { transform: translate(-36px, 26px) scale(1.1); } }
+  header { position: relative; z-index: 2; text-align: center; margin-bottom: 10px; width: 100%; max-width: 760px; }
+  h1 { margin: 0; font-size: clamp(20px, 3.4vw, 30px); font-weight: 900; letter-spacing: -.01em; color: #1c2540; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+  #dots { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .dot { width: 26px; height: 8px; border-radius: 4px; background: rgba(28,37,64,.18); transition: all .25s; }
+  .dot.on { background: #ffb703; width: 38px; }
+  .dot.right { background: #3ec06a; }
+  .dot.wrong { background: #ff5a6e; }
+  main { position: relative; z-index: 2; width: 100%; max-width: 760px; flex: 1; display: flex; align-items: center; justify-content: center; }
+  .screen { display: none; width: 100%; }
+  .screen.on { display: block; animation: pop .28s ease-out; }
+  @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card {
+    background: #ffffff; border-radius: 28px; padding: 26px 26px 22px; text-align: center;
+    box-shadow: 0 22px 60px rgba(15,30,70,.22), 0 2px 0 rgba(255,255,255,.7) inset;
+  }
+  .illo { width: 118px; height: 118px; margin: 0 auto 6px; border-radius: 50%; background: linear-gradient(160deg, #7fc9e8, #eaf7e4); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(15,30,70,.18); }
+  .illo img { width: 92px; height: 92px; animation: bob 2.4s ease-in-out infinite; }
+  .illo.small { width: 84px; height: 84px; }
+  .illo.small img { width: 64px; height: 64px; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .qtext { font-size: clamp(20px, 2.9vw, 28px); font-weight: 800; margin: 8px 0 18px; line-height: 1.25; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .answers { grid-template-columns: 1fr; } }
+  .opt {
+    display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+    background: #f2f5fb; border: 2px solid #dfe6f3; border-radius: 16px; padding: 14px 16px;
+    font-size: clamp(15px, 2.1vw, 19px); font-weight: 700; color: #1c2540; font-family: inherit;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled) { border-color: #ffb703; transform: translateY(-2px); background: #fff8e6; }
+  .opt:disabled { cursor: default; }
+  .opt .k { width: 34px; height: 34px; border-radius: 50%; background: #ffb703; color: #231a00; display: flex; align-items: center; justify-content: center; font-weight: 900; flex: 0 0 34px; }
+  .opt.right { background: #e3f8ea; border-color: #3ec06a; }
+  .opt.right .k { background: #3ec06a; color: #fff; }
+  .opt.wrong { background: #ffe6ea; border-color: #ff5a6e; animation: shake .32s; }
+  .opt.wrong .k { background: #ff5a6e; color: #fff; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .fact { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: #fff6dc; border: 1px solid #ffe1a1; font-size: 15px; line-height: 1.35; text-align: left; display: none; }
+  .fact.on { display: block; }
+  .fact b { color: #8a5a00; }
+  .btn {
+    margin-top: 16px; border: 0; cursor: pointer; font-family: inherit; font-weight: 900; color: #231a00;
+    background: #ffb703; border-radius: 18px; padding: 14px 30px; font-size: clamp(17px, 2.4vw, 22px);
+    box-shadow: 0 6px 0 rgba(0,0,0,.14), 0 2px 0 rgba(255,255,255,.45) inset; transition: transform .1s;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.14); }
+  .btn.big { padding: 16px 42px; }
+  .btn.hidden { display: none; }
+  .tagline { font-size: clamp(15px, 2.2vw, 20px); opacity: .85; margin: 6px 0 4px; font-weight: 600; }
+  .sub { font-size: 14px; opacity: .65; margin-top: 12px; }
+  #stars { font-size: 40px; letter-spacing: 6px; margin: 4px 0 2px; }
+  .score-big { font-size: clamp(28px, 4vw, 40px); font-weight: 900; }
+  .hint { position: relative; z-index: 2; font-size: 13px; opacity: .7; margin-top: 10px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <header>
+    <h1 id="title"></h1>
+    <div id="dots"></div>
+  </header>
+  <main>
+    <section class="screen on" id="sc-start">
+      <div class="card">
+        <div class="illo" id="start-illo"><img alt="" id="start-img"></div>
+        <div class="tagline" id="tagline"></div>
+        <button class="btn big" id="start-btn">НАЧАТЬ</button>
+        <div class="sub" id="start-sub"></div>
+      </div>
+    </section>
+    <section class="screen" id="sc-q">
+      <div class="card">
+        <div class="illo small" id="q-illo"><img alt="" id="q-img"></div>
+        <div class="qtext" id="q-text"></div>
+        <div class="answers" id="answers"></div>
+        <div class="fact" id="fact"></div>
+        <button class="btn hidden" id="next-btn">ДАЛЬШЕ →</button>
+      </div>
+    </section>
+    <section class="screen" id="sc-end">
+      <div class="card">
+        <div class="illo" id="end-illo"><img alt="" id="end-img"></div>
+        <div class="score-big" id="score-big"></div>
+        <div id="stars"></div>
+        <div class="tagline" id="end-msg"></div>
+        <button class="btn big" id="retry-btn">ИГРАТЬ СНОВА</button>
+      </div>
+    </section>
+  </main>
+  <div class="hint" id="hint"></div>
+</div>
+<script>
+(function () {
+'use strict';
+const CFG = {"title": "Викторина про животных", "tagline": "Угадай животное и узнай о нём интересное!", "cover": "fox", "theme": "forest", "hint": "Отвечай кликом или клавишами 1–4", "item_name": "проверь себя", "questions": [{"q": "Какое животное умеет прыгать и имеет пушистый хвост?", "sprite": "fox", "options": ["волк", "лиса", "медведь", "ёж"], "correct": 1, "fact": "Лиса очень хитрая и умеет запутывать следы."}, {"q": "Кто из животных носит на спине колючки?", "sprite": "fox", "options": ["заяц", "ёж", "белка", "крыса"], "correct": 1, "fact": "Колючки защищают ежа от хищников."}, {"q": "Какое животное любит мёд и зимой спит в берлоге?", "sprite": "fox", "options": ["лиса", "волк", "медведь", "заяц"], "correct": 2, "fact": "Медведь впадает в спячку, чтобы пережить холодную зиму."}, {"q": "Кто из этих животных умеет плавать и имеет перепонки на лапах?", "sprite": "fox", "options": ["кошка", "собака", "утка", "кролик"], "correct": 2, "fact": "Утки отлично плавают и ныряют в поисках еды."}, {"q": "Какое животное часто изображают с длинными ушами и любит морковку?", "sprite": "fox", "options": ["заяц", "кролик", "белка", "хомяк"], "correct": 1, "fact": "Кролики очень быстро размножаются и любят грызть овощи."}]};
+const SVG = {
+cat: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M46 42 q14 -3 12 -17" fill="none" stroke="#e8892b" stroke-width="6" stroke-linecap="round"/><ellipse cx="32" cy="46" rx="15" ry="12" fill="#f29b38"/><ellipse cx="32" cy="49" rx="8" ry="7" fill="#fff0d8"/><path d="M18 22 L16 6 L31 14 Z" fill="#f5a544"/><path d="M46 22 L48 6 L33 14 Z" fill="#f5a544"/><path d="M20.5 19 L19.5 10.5 L27 14.5 Z" fill="#ffb7c2"/><path d="M43.5 19 L44.5 10.5 L37 14.5 Z" fill="#ffb7c2"/><ellipse cx="32" cy="25" rx="17" ry="14.5" fill="#f8ad4c"/><path d="M32 11.5 v5 M26 12.5 v4 M38 12.5 v4" stroke="#e08a2a" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="25" r="3.4" fill="#2b1a0e"/><circle cx="26.2" cy="23.6" r="1.2" fill="#fff"/><circle cx="39" cy="25" r="3.4" fill="#2b1a0e"/><circle cx="40.2" cy="23.6" r="1.2" fill="#fff"/><ellipse cx="19.5" cy="30" rx="3.4" ry="2" fill="#ff9aa8" opacity=".75"/><ellipse cx="44.5" cy="30" rx="3.4" ry="2" fill="#ff9aa8" opacity=".75"/><path d="M29.6 29.6 h4.8 l-2.4 2.6 z" fill="#ff7f8f"/><path d="M32 32.2 q-3 3 -6 1.4 M32 32.2 q3 3 6 1.4" stroke="#8a4a1a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+dog: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="46" rx="15" ry="12" fill="#9a6b4a"/><ellipse cx="32" cy="49" rx="8" ry="7" fill="#e8c9a8"/><path d="M17 19 q-11 5 -9 21 q9 -3 11 -12 z" fill="#7a4f34"/><path d="M47 19 q11 5 9 21 q-9 -3 -11 -12 z" fill="#7a4f34"/><ellipse cx="32" cy="24" rx="16" ry="14.5" fill="#a8744f"/><ellipse cx="32" cy="31" rx="9" ry="7" fill="#e8c9a8"/><ellipse cx="32" cy="28" rx="3.6" ry="2.8" fill="#2f2018"/><circle cx="25" cy="22" r="3.2" fill="#2f2018"/><circle cx="26.2" cy="20.8" r="1.1" fill="#fff"/><circle cx="39" cy="22" r="3.2" fill="#2f2018"/><circle cx="40.2" cy="20.8" r="1.1" fill="#fff"/><path d="M32 31 v3.2 M32 34.2 q-3 3 -6 1.2 M32 34.2 q3 3 6 1.2" stroke="#2f2018" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="37" rx="2.4" ry="2.1" fill="#ff8a9a"/></svg>',
+fish: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="30" cy="33" rx="21" ry="13" fill="#5ec8f2"/><path d="M48 33 l14 -11 v22 z" fill="#3aa6d8"/><path d="M24 21 q5 -9 12 -7 q-7 3 -8 9 z" fill="#3aa6d8"/><path d="M26 45 q4 6 10 5 q-6 -2 -7 -6 z" fill="#3aa6d8"/><circle cx="19" cy="30" r="3.4" fill="#12324a"/><circle cx="20.2" cy="28.6" r="1.2" fill="#fff"/><path d="M13 36 q4 3 8 0" stroke="#2b8fb8" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M28 24 q6 9 0 18 M36 22 q6 11 0 22" stroke="#9fe4ff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/></svg>',
+robot: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="30" y="5" width="4" height="8" rx="2" fill="#5b7cfa"/><circle cx="32" cy="5" r="3.6" fill="#ffd166"/><rect x="8" y="23" width="7" height="19" rx="3.5" fill="#dfe7ff" stroke="#5b7cfa" stroke-width="2"/><rect x="49" y="23" width="7" height="19" rx="3.5" fill="#dfe7ff" stroke="#5b7cfa" stroke-width="2"/><rect x="13" y="13" width="38" height="27" rx="10" fill="#eef2ff" stroke="#5b7cfa" stroke-width="2.5"/><rect x="18" y="19" width="28" height="15" rx="7.5" fill="#1b2350"/><circle cx="26" cy="26.5" r="3.3" fill="#7cf5ff"/><circle cx="38" cy="26.5" r="3.3" fill="#7cf5ff"/><rect x="17" y="42" width="30" height="17" rx="8" fill="#5b7cfa"/><rect x="24" y="46.5" width="16" height="8" rx="4" fill="#ffd166"/></svg>',
+fox: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M45 42 q15 -2 13 -19 q-7 7 -14 8 z" fill="#ef6a2e"/><path d="M52 36 q5 -6 2 -11 q-3 6 -8 8 z" fill="#fff3e6"/><ellipse cx="32" cy="46" rx="14" ry="12" fill="#f26b3a"/><ellipse cx="32" cy="49" rx="7.5" ry="7" fill="#fff3e6"/><path d="M17 22 L13 5 L30 13 Z" fill="#e8552a"/><path d="M47 22 L51 5 L34 13 Z" fill="#e8552a"/><path d="M19.5 18.5 L17.5 10 L26 14.5 Z" fill="#3b2a22"/><path d="M44.5 18.5 L46.5 10 L38 14.5 Z" fill="#3b2a22"/><ellipse cx="32" cy="24" rx="17" ry="14.5" fill="#f57542"/><ellipse cx="23" cy="31" rx="9" ry="6" fill="#fff3e6"/><ellipse cx="41" cy="31" rx="9" ry="6" fill="#fff3e6"/><ellipse cx="32" cy="34" rx="8" ry="6.5" fill="#fff3e6"/><circle cx="25" cy="24" r="3.3" fill="#2b1a0e"/><circle cx="26.1" cy="22.7" r="1.2" fill="#fff"/><circle cx="39" cy="24" r="3.3" fill="#2b1a0e"/><circle cx="40.1" cy="22.7" r="1.2" fill="#fff"/><path d="M29.6 29.4 h4.8 l-2.4 2.8 z" fill="#2b1a0e"/><path d="M32 32.2 q-2.4 2.6 -5 1 M32 32.2 q2.4 2.6 5 1" stroke="#2b1a0e" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
+slime: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M10 50 q0 -32 22 -32 q22 0 22 32 q0 6 -6 6 h-32 q-6 0 -6 -6 z" fill="#5fd068" stroke="#3ba84f" stroke-width="2.5"/><ellipse cx="22" cy="30" rx="6" ry="4" fill="#fff" opacity=".45" transform="rotate(-25 22 30)"/><circle cx="24" cy="37" r="4" fill="#fff"/><circle cx="40" cy="37" r="4" fill="#fff"/><circle cx="25" cy="37.5" r="2.2" fill="#1c3a1f"/><circle cx="41" cy="37.5" r="2.2" fill="#1c3a1f"/><path d="M27 46 q5 4 10 0" stroke="#1c3a1f" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="44" rx="3.5" ry="2" fill="#ff9aa8" opacity=".7"/><ellipse cx="47" cy="44" rx="3.5" ry="2" fill="#ff9aa8" opacity=".7"/></svg>',
+ghost: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12 55 V30 q0 -21 20 -21 q20 0 20 21 v25 l-6.5 -5.5 l-6.5 5.5 l-7 -5.5 l-7 5.5 l-6.5 -5.5 z" fill="#cdb9ff" stroke="#9d84e8" stroke-width="2.2"/><circle cx="24" cy="29" r="4" fill="#2b2350"/><circle cx="40" cy="29" r="4" fill="#2b2350"/><circle cx="25.4" cy="27.6" r="1.4" fill="#fff"/><circle cx="41.4" cy="27.6" r="1.4" fill="#fff"/><ellipse cx="32" cy="40" rx="4.5" ry="3.6" fill="#2b2350"/></svg>',
+star: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 8 l7.4 15.2 16.6 2.4 -12 11.7 2.8 16.6 -14.8 -7.8 -14.8 7.8 2.8 -16.6 -12 -11.7 16.6 -2.4 z" fill="#ffd23f" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="30" r="2.2" fill="#2b1a0e"/><circle cx="38" cy="30" r="2.2" fill="#2b1a0e"/><path d="M27 37 q5 4 10 0" stroke="#2b1a0e" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+coin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ffb703" stroke="#d98f00" stroke-width="3"/><circle cx="32" cy="32" r="17" fill="#ffd45e"/><path d="M32 20 l3.8 7.7 8.5 1.2 -6.2 6 1.5 8.5 -7.6 -4 -7.6 4 1.5 -8.5 -6.2 -6 8.5 -1.2 z" fill="#ffb703"/></svg>',
+gem: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M18 14 h28 l10 13 -24 26 -24 -26 z" fill="#4fd6e8"/><path d="M18 14 l14 13 l14 -13 z" fill="#9beef7"/><path d="M8 27 h48 l-24 26 z" fill="#35b6cc"/><path d="M22 27 h20 l-10 26 z" fill="#7fe3f0"/><path d="M18 14 h28 l10 13 -24 26 -24 -26 z" fill="none" stroke="#1f8fa6" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+heart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 56 C8 38 6 22 18 14 C25 10 30 14 32 19 C34 14 39 10 46 14 C58 22 56 38 32 56 z" fill="#ff5a6e" stroke="#d63a52" stroke-width="3"/></svg>'
+};
+function url(name) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG[name] || SVG.star); }
+const $ = function (id) { return document.getElementById(id); };
+const QS = CFG.questions;
+
+// звук
+let AC = null;
+function audioInit() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+function tone(f1, f2, dur, type, vol, delay) {
+  if (!AC) return;
+  try {
+    const t0 = AC.currentTime + (delay || 0);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f1, t0); o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+const snd = {
+  click: function () { tone(600, 800, 0.06, 'triangle', 0.07); },
+  right: function () { tone(660, 990, 0.12, 'triangle', 0.1); tone(990, 1320, 0.14, 'triangle', 0.09, 0.09); },
+  wrong: function () { tone(220, 110, 0.25, 'sawtooth', 0.07); },
+  win: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, f, 0.16, 'triangle', 0.09, i * 0.11); }); }
+};
+
+let idx = 0, score = 0, marks = [];
+const dotsEl = $('dots');
+function buildDots() {
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < QS.length; i++) { const d = document.createElement('div'); d.className = 'dot'; dotsEl.appendChild(d); }
+}
+function paintDots() {
+  [...dotsEl.children].forEach(function (d, i) {
+    d.className = 'dot' + (marks[i] === 1 ? ' right' : marks[i] === 0 ? ' wrong' : i === idx ? ' on' : '');
+  });
+}
+function screen(id) {
+  ['sc-start', 'sc-q', 'sc-end'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+}
+
+$('title').textContent = CFG.title;
+$('tagline').textContent = CFG.tagline || '';
+$('hint').textContent = CFG.hint || '';
+$('start-img').src = url(CFG.cover || 'star');
+$('end-img').src = url(CFG.cover || 'star');
+$('start-sub').textContent = QS.length + ' вопросов · ' + (CFG.item_name || 'очки');
+
+function start() {
+  audioInit(); snd.click();
+  idx = 0; score = 0; marks = [];
+  buildDots();
+  showQuestion();
+  screen('sc-q');
+}
+function showQuestion() {
+  const q = QS[idx];
+  $('title').textContent = CFG.title;
+  paintDots();
+  $('q-img').src = url(q.sprite || CFG.cover || 'star');
+  $('q-text').textContent = q.q;
+  const fact = $('fact'); fact.classList.remove('on'); fact.textContent = '';
+  $('next-btn').classList.add('hidden');
+  $('next-btn').textContent = idx === QS.length - 1 ? 'РЕЗУЛЬТАТ →' : 'ДАЛЬШЕ →';
+  const box = $('answers'); box.innerHTML = '';
+  q.options.forEach(function (opt, i) {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button'; b.setAttribute('data-i', i);
+    b.innerHTML = '<span class="k">' + (i + 1) + '</span><span>' + opt + '</span>';
+    b.addEventListener('click', function () { answer(i); });
+    box.appendChild(b);
+  });
+  window.__quiz = { current: idx, answered: false };
+}
+function answer(pick) {
+  if (window.__quiz && window.__quiz.answered) return;
+  window.__quiz.answered = true;
+  const q = QS[idx];
+  const ok = pick === q.correct;
+  marks[idx] = ok ? 1 : 0;
+  if (ok) { score++; snd.right(); } else { snd.wrong(); }
+  [...$('answers').children].forEach(function (b, i) {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('right');
+    else if (i === pick && !ok) b.classList.add('wrong');
+  });
+  if (q.fact) { const f = $('fact'); f.innerHTML = '<b>' + (ok ? 'Верно!' : 'Правильный ответ: ' + q.options[q.correct]) + '</b> ' + q.fact; f.classList.add('on'); }
+  $('next-btn').classList.remove('hidden');
+  paintDots();
+}
+function next() {
+  if (!window.__quiz || !window.__quiz.answered) return;
+  snd.click();
+  if (idx < QS.length - 1) { idx++; showQuestion(); }
+  else finish();
+}
+function finish() {
+  screen('sc-end');
+  const n = QS.length;
+  const stars = score === n ? 3 : score >= n * 0.7 ? 2 : score > 0 ? 1 : 0;
+  $('score-big').textContent = 'Твой результат: ' + score + ' из ' + n;
+  $('stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('stars').style.color = '#ffb703';
+  $('end-msg').textContent = stars === 3 ? 'Ты настоящий эксперт!' : stars === 2 ? 'Здорово! Ещё немного — и всё знать будешь.' : stars === 1 ? 'Неплохо для начала — попробуй ещё раз!' : 'Не сдавайся, попробуй ещё разок!';
+  paintDots();
+  if (stars >= 2) snd.win(); else snd.click();
+  window.__quiz = { current: n, score: score, answered: true, done: true };
+}
+$('start-btn').addEventListener('click', start);
+$('next-btn').addEventListener('click', next);
+$('retry-btn').addEventListener('click', start);
+addEventListener('keydown', function (e) {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if ($('sc-start').classList.contains('on')) start();
+    else if ($('sc-q').classList.contains('on')) { if (window.__quiz && window.__quiz.answered) next(); }
+    else if ($('sc-end').classList.contains('on')) start();
+    return;
+  }
+  if (/^Digit[1-4]$/.test(e.code) && $('sc-q').classList.contains('on')) { answer(parseInt(e.code.slice(5), 10) - 1); }
+});
+screen('sc-start');
+})();
+</script>
+</body>
+</html>
