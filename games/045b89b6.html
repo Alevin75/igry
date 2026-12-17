@@ -314,12 +314,6 @@ function draw() {
   txt('Ур. ' + level + '/' + LEVELS + ' · ' + meters + ' / ' + goal + ' м', px + pw / 2, py + 6, 17, '#fff', 'center', 800);
   ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(px, py - 8, pw, 6, 3); ctx.fill();
   ctx.fillStyle = T.accent; rr(px, py - 8, Math.max(6, pw * Math.min(1, S.dist / GOAL_PX)), 6, 3); ctx.fill();
-  if (CFG.hint && S.mode === 'play') {
-    ctx.font = '600 14px ' + FONT;
-    const tw = ctx.measureText(CFG.hint).width + 28;
-    ctx.fillStyle = (UI.panel || 'rgba(12,18,36,.42)'); rr(W / 2 - tw / 2, H - 42, tw, 28, 14); ctx.fill();
-    txt(CFG.hint, W / 2, H - 27, 14, 'rgba(255,255,255,.92)', 'center', 600);
-  }
 
   if (S.mode !== 'play') {
     ctx.fillStyle = 'rgba(8,14,32,.46)'; ctx.fillRect(0, 0, W, H);
