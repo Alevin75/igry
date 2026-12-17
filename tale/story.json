@@ -56,16 +56,16 @@
   "question": "Где же фонарик?",
   "options": [
    {
-    "label": "Под ёлкой",
+    "label": "Ёлка",
     "value": "tree"
    },
    {
-    "label": "За пеньком",
+    "label": "Пенёк",
     "value": "stump",
     "correct": true
    },
    {
-    "label": "В траве",
+    "label": "Трава",
     "value": "grass"
    }
   ],
